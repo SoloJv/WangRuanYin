@@ -5,7 +5,7 @@
 
 var LOCAL_PINYIN_DICT = typeof LOCAL_PINYIN_DICT !== "undefined" ? LOCAL_PINYIN_DICT : {};
 
-LOCAL_PINYIN_DICT["一"] = ['yì'];
+LOCAL_PINYIN_DICT["一"] = ['yī'];
 LOCAL_PINYIN_DICT["丁"] = ['dīng'];
 LOCAL_PINYIN_DICT["丂"] = ['kǎo'];
 LOCAL_PINYIN_DICT["七"] = ['qī'];
@@ -7842,7 +7842,7 @@ LOCAL_PINYIN_DICT["沝"] = ['zhuǐ'];
 LOCAL_PINYIN_DICT["沞"] = ['zā'];
 LOCAL_PINYIN_DICT["沟"] = ['gōu'];
 LOCAL_PINYIN_DICT["沠"] = ['liú'];
-LOCAL_PINYIN_DICT["没"] = ['mò'];
+LOCAL_PINYIN_DICT["没"] = ['méi'];
 LOCAL_PINYIN_DICT["沢"] = ['zé'];
 LOCAL_PINYIN_DICT["沣"] = ['fēng'];
 LOCAL_PINYIN_DICT["沤"] = ['ōu'];
@@ -10367,7 +10367,7 @@ LOCAL_PINYIN_DICT["皀"] = ['jí'];
 LOCAL_PINYIN_DICT["皁"] = ['zào'];
 LOCAL_PINYIN_DICT["皂"] = ['zào'];
 LOCAL_PINYIN_DICT["皃"] = ['mào'];
-LOCAL_PINYIN_DICT["的"] = ['dì'];
+LOCAL_PINYIN_DICT["的"] = ['de'];
 LOCAL_PINYIN_DICT["皅"] = ['pā'];
 LOCAL_PINYIN_DICT["皆"] = ['jiē'];
 LOCAL_PINYIN_DICT["皇"] = ['huáng'];
@@ -11692,7 +11692,7 @@ LOCAL_PINYIN_DICT["箭"] = ['jiàn'];
 LOCAL_PINYIN_DICT["箮"] = ['xuān'];
 LOCAL_PINYIN_DICT["箯"] = ['biān'];
 LOCAL_PINYIN_DICT["箰"] = ['sǔn'];
-LOCAL_PINYIN_DICT["箱"] = ['ごみ'];
+LOCAL_PINYIN_DICT["箱"] = ['xiāng'];
 LOCAL_PINYIN_DICT["箲"] = ['xiǎn'];
 LOCAL_PINYIN_DICT["箳"] = ['píng'];
 LOCAL_PINYIN_DICT["箴"] = ['zhēn'];

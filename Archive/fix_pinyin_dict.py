@@ -44,6 +44,10 @@ def split_all_characters(all_entries):
             values = None
         if not isinstance(values, list) or not values:
             continue
+        # only split single-character entries; word-level pinyin (e.g. 目的=mù dì)
+        # must NOT override a character's standalone reading (e.g. 的=de).
+        if len(word) != 1:
+            continue
         chars = list(word)
         for i, char in enumerate(chars):
             if not is_cjk_char(char):
@@ -71,6 +75,8 @@ def generate_complete_coverage(lines):
     for char, py_list in lines:
         if char not in result:
             result[char] = py_list
+    # 的 is 'de' (not 'dì'); never let a word like 目的=mù dì override it.
+    result[chr(0x7684)] = ['de']
 
     added = 0
     for cp in range(0x4E00, 0x9FFF + 1):
