@@ -205,6 +205,71 @@
 .hsk-lv8 { background-color: rgba(180, 110, 42, 0.30); color: #5e3810; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 #b46e2a; }
 .hsk-lv9 { background-color: rgba(72, 85, 110, 0.34); color: #20273a; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 #48556e; }
 
+/* Inline HSK colouring in the layout-preserving path: the wrapper keeps each
+   original text node as ONE inline item (no layout change in flex/grid
+   containers) and the per-character spans flow inline inside it. */
+wry-hsk.wry-hsk-run,
+.wry-hsk-run {
+  display: inline !important;
+  position: static !important;
+  float: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  text-transform: inherit !important;
+  text-align: inherit !important;
+  text-indent: inherit !important;
+  white-space: inherit !important;
+  text-decoration: inherit !important;
+  text-shadow: inherit !important;
+  vertical-align: baseline !important;
+  box-sizing: border-box !important;
+}
+.wry-hsk-span {
+  display: inline !important;
+  position: static !important;
+  float: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  text-transform: inherit !important;
+  text-align: inherit !important;
+  text-indent: inherit !important;
+  white-space: inherit !important;
+  text-decoration: inherit !important;
+  vertical-align: baseline !important;
+}
+
 /* Selection popup pinyin chips */
 .zh-pinyin-span { border-radius: 3px; padding: 0 2px; color: #444 !important; box-shadow: none; }
 .zh-pinyin-span.hsk-lv1 { background: rgba(46,158,79,.25); }

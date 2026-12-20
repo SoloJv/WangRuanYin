@@ -18,7 +18,7 @@
   }
   const A = window.WryAnnotator;
   const LAYOUT_SKIP_SELECTOR =
-    '#wry-page-panel, #wry-translation-popup, #wry-reopen, .zh-sentence, .wry-tr-block, .wry-hsk-span, ' +
+    '#wry-page-panel, #wry-translation-popup, #wry-reopen, .zh-sentence, .wry-tr-block, .wry-hsk-span, .wry-hsk-run, wry-hsk, ' +
     'script, style, noscript, template, svg, canvas, video, audio, textarea, input, select, option, [contenteditable="true"]';
 
   const LANGS = [
@@ -550,6 +550,107 @@
     return pending;
   }
 
+  // Keep HSK colouring inline without changing how the page lays out the text.
+  // Each original text node gets ONE inline wrapper (so flex/grid parents keep
+  // a single item, just like the original text node did); the per-character
+  // colour spans live inside that wrapper and only flow inline.
+  // Geometry-neutral declarations for HSK wrappers/characters. Inline
+  // !important beats site rules like `#host * { margin: 1px !important }` that
+  // would otherwise change spacing and shift the page layout when HSK turns on.
+  const HSK_NEUTRAL_PROPS = [
+    ['display', 'inline'], ['position', 'static'], ['float', 'none'], ['clear', 'none'],
+    ['width', 'auto'], ['height', 'auto'], ['min-width', '0'], ['min-height', '0'],
+    ['max-width', 'none'], ['max-height', 'none'],
+    ['margin', '0'], ['padding', '0'], ['border', '0'], ['box-sizing', 'border-box'],
+    ['font', 'inherit'], ['line-height', 'inherit'],
+    ['letter-spacing', 'inherit'], ['word-spacing', 'inherit'],
+    ['text-transform', 'inherit'], ['text-align', 'inherit'], ['text-indent', 'inherit'],
+    ['white-space', 'inherit'], ['text-decoration', 'inherit'], ['text-shadow', 'inherit'],
+    ['vertical-align', 'baseline'], ['direction', 'inherit'], ['unicode-bidi', 'normal'],
+    ['writing-mode', 'inherit'], ['text-orientation', 'inherit'],
+    ['word-break', 'inherit'], ['overflow-wrap', 'inherit'], ['hyphens', 'inherit'],
+    ['tab-size', 'inherit'], ['transform', 'none'], ['translate', 'none'],
+    ['rotate', 'none'], ['scale', 'none'], ['zoom', '1']
+  ];
+  const HSK_RUN_ONLY_PROPS = [
+    ['background', 'transparent'], ['background-color', 'transparent'], ['background-image', 'none'],
+    ['box-shadow', 'none'], ['border-radius', '0'], ['color', 'inherit'],
+    ['opacity', '1'], ['filter', 'none'], ['mix-blend-mode', 'normal'],
+    ['flex', '0 1 auto'], ['order', '0'], ['align-self', 'auto'], ['justify-self', 'auto'],
+    ['grid-row', 'auto'], ['grid-column', 'auto'], ['visibility', 'inherit']
+  ];
+  function neutralizeHskElement(el, isRun) {
+    if (!el || !el.style) return;
+    for (const pair of HSK_NEUTRAL_PROPS) el.style.setProperty(pair[0], pair[1], 'important');
+    if (isRun) {
+      for (const pair of HSK_RUN_ONLY_PROPS) el.style.setProperty(pair[0], pair[1], 'important');
+    }
+  }
+
+  function wrapTextNodeWithHsk(node) {
+    const parent = node.parentNode;
+    if (!parent) return null;
+    const raw = node.nodeValue || '';
+    if (!CHINESE_RE.test(raw)) return null;
+    const run = document.createElement('wry-hsk');
+    run.className = 'wry-hsk-run';
+    run.setAttribute('data-wry-hsk-run', '1');
+    neutralizeHskElement(run, true);
+    for (const ch of raw) {
+      if (CHINESE_RE.test(ch)) {
+        const hsk = A.getHskLevel(ch);
+        const span = document.createElement('span');
+        span.className = 'wry-hsk-span' + (hsk > 0 ? ' hsk-lv' + hsk : '');
+        if (hsk > 0) span.title = 'HSK ' + hsk;
+        neutralizeHskElement(span, false);
+        span.textContent = ch;
+        run.appendChild(span);
+      } else {
+        run.appendChild(document.createTextNode(ch));
+      }
+    }
+    parent.replaceChild(run, node);
+    return run;
+  }
+
+  // Apply HSK colours inline to the original text in the layout-preserving
+  // path (same geometry as the unannotated page). Each translation block's
+  // source-node list is updated so centered alignment keeps measuring the
+  // coloured text.
+  function applyHskColoringInLayout() {
+    if (hskMode === 'off' || !A || !A.getHskLevel) return;
+    const replaced = new Map();
+    const nodes = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent) continue;
+      if (!CHINESE_RE.test(node.nodeValue || '')) continue;
+      if (parent.closest && parent.closest(LAYOUT_SKIP_SELECTOR)) continue;
+      if (!isTextNodeVisible(node)) continue;
+      nodes.push(node);
+    }
+    for (const n of nodes) {
+      const parent = n.parentNode;
+      if (!parent || !parent.contains(n)) continue;
+      const run = wrapTextNodeWithHsk(n);
+      if (run) replaced.set(n, run);
+    }
+    if (replaced.size) {
+      document.querySelectorAll('.wry-tr-block').forEach((block) => {
+        const src = block.__wryTrSourceNodes;
+        if (!src || !src.length) return;
+        const next = [];
+        for (const sn of src) {
+          if (replaced.has(sn)) next.push(replaced.get(sn));
+          else next.push(sn);
+        }
+        block.__wryTrSourceNodes = next;
+      });
+    }
+  }
+
   function applyPostLayout() {
     if (!document.querySelector('.wry-tr-block')) return;
     alignTrBlocks(document);
@@ -637,11 +738,16 @@
     const pending = []; // { zh, trEl } to translate in the background
     const showPinyin = isEnabled;
     const showTranslation = settings.translation === true;
-    const layoutMode = (showTranslation || showPinyin) && hskMode === 'off';
+    const wantRows = showTranslation || showPinyin;
+    const selectionOnly = !wantRows && selectionEnabled;
+    const layoutMode = wantRows || hskMode !== 'off';
     try {
-      if (document.querySelector('.wry-hsk-span')) removeStandaloneHsk();
+      if (document.querySelector('.wry-hsk-span, .wry-hsk-run')) removeStandaloneHsk();
       if (layoutMode) {
-        pending.push(...applyLayoutTranslationBlocks());
+        if (wantRows) pending.push(...applyLayoutTranslationBlocks());
+        // With Translate selection as the only page feature, HSK colours are
+        // shown only on the selected/highlighted text in the popup.
+        if (hskMode !== 'off' && !selectionOnly) applyHskColoringInLayout();
         isPageProcessed = true;
         setStatus('\u7f51\u8f6f\u97f3 applied to this page.');
       } else {
@@ -717,6 +823,7 @@
       el.style.removeProperty('--wry-tr-min-h');
       if (el.getAttribute('style') === '') el.removeAttribute('style');
     });
+    if (document.querySelector('.wry-hsk-span, .wry-hsk-run')) removeStandaloneHsk();
     document.body.normalize();
     isPageProcessed = false;
   }
@@ -737,7 +844,7 @@
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const el = node.parentElement;
-        if (el && el.closest && el.closest('.zh-sentence, .wry-tr-block, .wry-hsk-span')) {
+        if (el && el.closest && el.closest('.zh-sentence, .wry-tr-block, .wry-hsk-span, .wry-hsk-run, wry-hsk')) {
           return NodeFilter.FILTER_REJECT;
         }
         return CHINESE_RE.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -750,20 +857,7 @@
     for (const n of nodes) {
       const parent = n.parentNode;
       if (!parent || !parent.contains(n)) continue;
-      const fragment = document.createDocumentFragment();
-      for (const ch of n.nodeValue) {
-        if (CHINESE_RE.test(ch)) {
-          const hsk = A.getHskLevel(ch);
-          const span = document.createElement('span');
-          span.className = 'wry-hsk-span' + (hsk > 0 ? ' hsk-lv' + hsk : '');
-          if (hsk > 0) span.title = 'HSK ' + hsk;
-          span.textContent = ch;
-          fragment.appendChild(span);
-        } else {
-          fragment.appendChild(document.createTextNode(ch));
-        }
-      }
-      if (parent.contains(n)) parent.replaceChild(fragment, n);
+      wrapTextNodeWithHsk(n);
     }
   }
 // --- selection translation popup -------------------------------------------
@@ -1049,13 +1143,20 @@
   }
 
   function removeStandaloneHsk() {
+    // Remove whole-run wrappers first so the original text node structure is
+    // restored, then handle any legacy per-character spans.
+    document.querySelectorAll('.wry-hsk-run, wry-hsk.wry-hsk-run').forEach((run) => {
+      const parent = run.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(run.textContent || ''), run);
+    });
     document.querySelectorAll('.wry-hsk-span').forEach((span) => {
       const parent = span.parentNode;
       if (!parent) return;
       parent.insertBefore(document.createTextNode(span.textContent), span);
       parent.removeChild(span);
     });
-    document.body.normalize();
+    if (document.body) document.body.normalize();
   }
 
   // --- whole-page read-aloud (reads every annotated sentence) ----------------
@@ -1287,6 +1388,7 @@
         unbindSelectionListeners();
         hideTranslationPopup();
       }
+      if (hskMode !== 'off' && !isEnabled && settings.translation !== true) rebuildAnnotation();
       saveSettings();
     });
 
