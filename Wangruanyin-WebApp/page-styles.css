@@ -3,6 +3,144 @@
    with the engine scripts. Contains ONLY the annotation, HSK,
    selection-popup, TTS and floating-panel styles — nothing of the app chrome. */
 
+/* --- Layout-preserving sentence translations (no pinyin / HSK wrappers) --- */
+[data-wry-tr-expanded="true"] {
+  height: auto !important;
+  min-height: var(--wry-tr-min-h, 0px) !important;
+  max-height: none !important;
+  -webkit-line-clamp: none !important;
+  line-clamp: none !important;
+  text-overflow: clip !important;
+}
+/* Overflow is intentionally NOT forced to visible: containers that used
+   overflow:hidden to form a BFC and contain floats must keep doing so, and
+   horizontal clipping (marquees, carousels) must stay as authored. With
+   height:auto nothing is clipped vertically. */
+/* Inline-level / bottom-anchored hosts reserve room inside their own box: the
+   original text stays exactly where the site put it (baseline/anchors intact)
+   and only the host's outer height grows. */
+[data-wry-tr-relative="true"] { position: relative !important; }
+[data-wry-tr-mode="overlay"],
+[data-wry-tr-mode="above"] {
+  height: calc(var(--wry-tr-h-base, 0px) + var(--wry-tr-h-add, 0px)) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+[data-wry-tr-mode="overlay"] {
+  padding-bottom: calc(var(--wry-tr-pb-base, 0px) + var(--wry-tr-reserve, 0px)) !important;
+}
+[data-wry-tr-mode="above"] {
+  padding-top: calc(var(--wry-tr-pt-base, 0px) + var(--wry-tr-reserve, 0px)) !important;
+}
+[data-wry-tr-mode="overlay"] > .wry-tr-block,
+[data-wry-tr-mode="above"] > .wry-tr-block {
+  position: absolute !important;
+  left: var(--wry-tr-pl-base, 0px) !important;
+  right: var(--wry-tr-pr-base, 0px) !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  z-index: 1 !important;
+}
+[data-wry-tr-mode="overlay"] > .wry-tr-block { top: auto !important; bottom: 0 !important; }
+[data-wry-tr-mode="above"] > .wry-tr-block { top: 0 !important; bottom: auto !important; }
+.wry-tr-block {
+  all: initial !important;
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  clear: none !important;
+  width: 0 !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 4px 0 0 0 !important;
+  padding: 0 var(--wry-tr-pad-r, 0px) 0 var(--wry-tr-pad-l, 0px) !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-indent: 0 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+  font-size: clamp(11px, 0.78em, 16px) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  line-height: 1.35 !important;
+  color: var(--wry-tr-color, #0b63b6) !important;
+  text-align: center !important;
+  direction: ltr !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+  text-decoration: none !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.wry-tr-line,
+.wry-tr-py {
+  all: initial !important;
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  clear: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  font-style: normal !important;
+  text-indent: 0 !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  white-space: normal !important;
+  direction: ltr !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  overflow: visible !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  text-align: center !important;
+}
+.wry-tr-line {
+  font: inherit !important;
+  color: inherit !important;
+  line-height: inherit !important;
+}
+.wry-tr-py {
+  font-family: inherit !important;
+  font-size: clamp(10px, 0.8em, 14px) !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: var(--wry-tr-py-color, #52525b) !important;
+  letter-spacing: 0.01em !important;
+}
+.wry-tr-line + .wry-tr-py { margin-top: 3px !important; }
+.wry-tr-py + .wry-tr-line { margin-top: 1px !important; }
+.wry-tr-py + .wry-tr-py { margin-top: 2px !important; }
+.wry-tr-line:empty, .wry-tr-py:empty { display: none !important; }
+
 /* --- Pinyin annotation (same classes as the browser extension) --- */
 .zh-sentence {
   display: inline-block;
@@ -44,6 +182,7 @@
   color: #0070c0;
   margin-top: 2px;
   line-height: 1.2;
+  text-align: center;
 }
 
 /* Pinyin must ALWAYS stay neutral even when the character above is coloured. */
@@ -93,10 +232,17 @@
 #wry-translation-popup {
   position: fixed;
   z-index: 2147483647;
-  min-width: 220px;
-  max-width: 440px;
-  max-height: 75vh;
+  min-width: 0;
+  min-width: min(220px, calc(100vw - 24px));
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   background: #ffffff;
   border: 1px solid #cccccc;
   border-radius: 8px;
@@ -107,10 +253,21 @@
   line-height: 1.5;
   color: #333;
 }
+#wry-translation-popup * { box-sizing: border-box; max-width: 100%; }
+#wry-translation-popup .wry-chinese,
+#wry-translation-popup .wry-pinyin,
+#wry-translation-popup .wry-translation {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 #wry-translation-popup .wry-close {
-  position: absolute;
-  top: 6px;
-  right: 10px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   border: none;
   background: none;
   font-size: 18px;
@@ -131,10 +288,18 @@
 #wry-translation-popup .wry-translation { font-size: 14px; color: #0070c0; margin-top: 4px; }
 #wry-translation-popup .wry-header {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-right: 26px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
   margin-bottom: 2px;
+}
+#wry-translation-popup .wry-header-actions {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 #wry-translation-popup .wry-tts {
   display: inline-flex;
@@ -157,6 +322,31 @@
   border-color: #e2a3a3;
   color: #b3261e;
 }
+#wry-translation-popup .wry-subtoggle {
+  max-width: 100%;
+  white-space: nowrap;
+  border: 1px solid #c8d2e0;
+  background: #f4f7fb;
+  color: #1e5fbf;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 14px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+#wry-translation-popup .wry-subtoggle[aria-pressed="true"] {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #075985;
+}
+#wry-translation-popup .wry-subtoggle[aria-pressed="false"] {
+  background: #f4f4f5;
+  border-color: #d4d4d8;
+  color: #71717a;
+  opacity: 0.8;
+}
+#wry-translation-popup [data-wry-section].wry-section-hidden { display: none !important; }
 
 /* ===== Floating control panel (injected into the visited page) ===== */
 #wry-page-panel {

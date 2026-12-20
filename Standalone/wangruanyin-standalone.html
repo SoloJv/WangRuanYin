@@ -157,7 +157,7 @@
     .sz-sm .wry-py { font-size: 10px; }
     .sz-lg .wry-py { font-size: 12px; }
     .wry-tr:empty { display: none; }
-    .wry-tr { font-size: 13px; color: var(--blue); font-weight: 500; margin-top: 3px; user-select: none; -webkit-user-select: none; }
+    .wry-tr { font-size: 13px; color: var(--blue); font-weight: 500; margin-top: 3px; user-select: none; -webkit-user-select: none; text-align: center; }
 
 
     /* ===== Layout parity with Wangruanyin-WebApp page-styles.css (.zh-*) =====
@@ -170,7 +170,7 @@
     .wry-hz { display: block; font-size: 16px; font-weight: bold; line-height: 1.2; padding: 0 1px; border-radius: 3px; }
     .wry-py { display: block; font-size: 10px; line-height: 1.1; margin-top: 2px; }
     .wry-char-block .wry-py { color: #555 !important; background: transparent !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
-    .wry-tr { display: block; font-size: 11px; line-height: 1.2; margin-top: 2px; }
+    .wry-tr { display: block; font-size: 11px; line-height: 1.2; margin-top: 2px; text-align: center; }
     .wry-tr:empty { display: none; }
     .wry-sentence .wry-char-block.wry-tts-active { border-radius: 4px; box-shadow: inset 0 -2px 0 #f0c419; }
     /* preserved (real-site) iframe output: match the same metrics, keep standalone palette */
@@ -204,10 +204,26 @@
       background: #fff; border: 1px solid var(--border); border-radius: 16px;
       padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.18);
       max-width: 440px; margin: 0 auto;
+      max-height: calc(100vh - 96px);
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     @media (min-width: 640px) {
-      #selection-popup { left: auto; right: 20px; bottom: 20px; width: 410px; }
+      #selection-popup { left: auto; right: 20px; bottom: 20px; width: 410px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
     }
+    .popup-header-actions { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .popup-subtoggle {
+      min-height: 30px; max-width: 100%; padding: 4px 9px; border: 1px solid var(--border); border-radius: 999px;
+      background: #F4F4F5; color: #52525B; font-size: 11px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .popup-subtoggle[aria-pressed="true"] { background: #E0F2FE; border-color: #7DD3FC; color: #075985; }
+    .popup-subtoggle[aria-pressed="false"] { opacity: 0.65; }
+    .popup-section-hidden { display: none !important; }
 
     /* Live Banner & Pop-out Floating Pill */
     .live-banner {
@@ -262,8 +278,8 @@
       <section id="global-toolbar" class="card" aria-label="Reading controls">
         <div class="row-wrap" style="justify-content: space-between;">
           <div class="row-wrap">
-            <button type="button" id="btn-pinyin" class="btn btn-red">Pinyin: ON</button>
-            <button type="button" id="btn-trans" class="btn btn-blue">Translate: ON</button>
+            <button type="button" id="btn-pinyin" class="btn">Pinyin: OFF</button>
+            <button type="button" id="btn-trans" class="btn">Translate: OFF</button>
             <button type="button" id="btn-select" class="btn btn-dark">Tap / Select: ON</button>
           </div>
           <div class="row-wrap">
@@ -426,17 +442,25 @@
 
   <!-- FLOATING SELECTION / TAP INSPECTOR POPUP -->
   <div id="selection-popup" class="hidden" role="dialog" aria-label="Chinese Inspector">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #F1EFEA;">
-      <button type="button" id="popup-speak-btn" class="btn" style="min-height:34px;">🔊 Read Aloud</button>
-      <button type="button" id="popup-close-btn" class="btn" style="min-height:34px;min-width:34px;">✕</button>
+    <div class="popup-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:8px;border-bottom:1px solid #F1EFEA;">
+      <div class="popup-header-actions" role="group" aria-label="Popup controls">
+        <button type="button" id="popup-speak-btn" class="btn" style="min-height:34px;">🔊 Read Aloud</button>
+        <button type="button" id="popup-toggle-pinyin" class="popup-subtoggle" aria-pressed="true">Pinyin ON</button>
+        <button type="button" id="popup-toggle-trans" class="popup-subtoggle" aria-pressed="true">Translation ON</button>
+      </div>
+      <button type="button" id="popup-close-btn" class="btn" style="min-height:34px;min-width:34px;flex:0 0 auto;">✕</button>
     </div>
     <div style="margin-top:10px;max-height:42vh;overflow-y:auto;">
       <div style="font-size:11px;font-weight:700;color:#71717A;text-transform:uppercase;">Chinese</div>
       <div id="popup-hanzi" style="font-size:20px;font-weight:800;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:4px;"></div>
-      <div style="font-size:11px;font-weight:700;color:#71717A;text-transform:uppercase;">Pinyin</div>
-      <div id="popup-pinyin" style="font-size:13px;font-weight:600;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:5px;"></div>
-      <div style="font-size:11px;font-weight:700;color:#71717A;text-transform:uppercase;">Translation</div>
-      <div id="popup-trans" style="font-size:13px;font-weight:600;color:#1D4ED8;margin-top:4px;"></div>
+      <div id="popup-pinyin-section">
+        <div style="font-size:11px;font-weight:700;color:#71717A;text-transform:uppercase;">Pinyin</div>
+        <div id="popup-pinyin" style="font-size:13px;font-weight:600;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:5px;"></div>
+      </div>
+      <div id="popup-trans-section">
+        <div style="font-size:11px;font-weight:700;color:#71717A;text-transform:uppercase;">Translation</div>
+        <div id="popup-trans" style="font-size:13px;font-weight:600;color:#1D4ED8;margin-top:4px;"></div>
+      </div>
     </div>
   </div>
 
@@ -6592,10 +6616,11 @@
     var CHINESE_RE = /[\u4e00-\u9fff]/;
     var TERMINATORS = { "。":1, "！":1, "？":1, "!":1, "?":1, "；":1, ";":1, "…":1 };
 
-    var PREFS_KEY = "wangruanyin_standalone_prefs_v1";
+    var PREFS_KEY = "wangruanyin_standalone_prefs_v2";
+    var POPUP_PREFS_KEY = "wangruanyin_popup_prefs_v1";
     var QUIZ_KEY = "wangruanyin_quiz_progress_v1";
     var BRIDGE_MSG_KEY = "wangruanyin_bridge_msg_v1";
-    var BRIDGE_STATE_KEY = "wangruanyin_shared_settings_v1";
+    var BRIDGE_STATE_KEY = "wangruanyin_shared_settings_v2";
     var BRIDGE_HTML_KEY = "wangruanyin_shared_html_v1";
     var CHANNEL_NAME = "wangruanyin_bridge_v1";
 
@@ -6611,8 +6636,11 @@
 
     var state = {
       activeTab: "reader",
-      showPinyin: true,
-      showTranslation: true,
+      showPinyin: false,
+      showTranslation: false,
+      popupShowPinyin: true,
+      popupShowTranslation: true,
+      popupText: "",
       selectionEnabled: true,
       targetLang: "en",
       hskMode: "off",
@@ -6643,6 +6671,13 @@
         ["showPinyin","showTranslation","selectionEnabled","targetLang","disabledLevels","density","textSize"].forEach(function (k) {
           if (saved[k] !== undefined) state[k] = saved[k];
         });
+      }
+    } catch (e) {}
+    try {
+      var popupSaved = JSON.parse(localStorage.getItem(POPUP_PREFS_KEY) || "null");
+      if (popupSaved && typeof popupSaved === "object") {
+        if (typeof popupSaved.pinyin === "boolean") state.popupShowPinyin = popupSaved.pinyin;
+        if (typeof popupSaved.translation === "boolean") state.popupShowTranslation = popupSaved.translation;
       }
     } catch (e) {}
 
@@ -6858,6 +6893,419 @@
       }
     }
 
+    // Layout-preserving translation inside the preserved-layout iframe: keep the
+    // original text nodes and only append translation blocks inside each text host.
+    function annotateIframeLayoutTranslations(doc) {
+      var win = doc.defaultView;
+      var SKIP = "#wry-page-panel, #wry-translation-popup, #wry-reopen, .zh-sentence, .wry-tr-block, .wry-hsk-span, " +
+        "script, style, noscript, template, svg, canvas, video, audio, textarea, input, select, option, [contenteditable='true']";
+      function disp(el) {
+        try { return win && win.getComputedStyle ? win.getComputedStyle(el).display : getComputedStyle(el).display; }
+        catch (e) { return "block"; }
+      }
+      function cssOf(el) {
+        try { return win && win.getComputedStyle ? win.getComputedStyle(el) : getComputedStyle(el); }
+        catch (e) { return null; }
+      }
+      var FLEX_GRID_RE2 = /(^|\s)(-webkit-box|-webkit-inline-box|-moz-box|flex|inline-flex|grid|inline-grid)(\s|$)/;
+      var LAYOUT_CONTAINER_RE2 = /(^|\s)(contents|ruby|table|inline-table|table-row|table-row-group|table-header-group|table-footer-group|table-column|table-column-group)(\s|$)/;
+      var ATOMIC_INLINE_RE2 = /^(inline-block|inline-flex|inline-grid|inline-table|-webkit-inline-box|-moz-inline-box|inline-list-item)$/;
+      var PUNCT_ONLY_RE2 = /^[\s\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65"'\u201c\u201d\u2018\u2019\u2026\u2014\u2013\u00b7.,!?;:()\[\]{}<>\/\\|-]+$/;
+      function isPunctOnly2(t) {
+        return !!(t && t.trim() && !CHINESE_RE.test(t) && PUNCT_ONLY_RE2.test(t));
+      }
+      function hasBlockChild2(el) {
+        for (var i = 0; i < el.children.length; i++) {
+          var ch = el.children[i];
+          if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META)$/.test(ch.tagName)) continue;
+          var cc = cssOf(ch);
+          if (!cc) continue;
+          var dd = cc.display || "";
+          if (!dd || dd === "none" || dd === "contents") continue;
+          if (cc.position === "absolute" || cc.position === "fixed") continue;
+          if (dd === "inline" || dd.indexOf("inline") === 0) continue;
+          return true;
+        }
+        return false;
+      }
+      function isBottomAnchored2(el) {
+        var c = cssOf(el);
+        if (!c) return false;
+        if (c.position !== "absolute" && c.position !== "fixed") return false;
+        if (c.top === "auto" && c.bottom !== "auto") return true;
+        if (c.bottom === "auto") return false;
+        var prev = el.getAttribute("style");
+        try {
+          var r0 = el.getBoundingClientRect();
+          el.style.setProperty("top", "auto", "important");
+          var r1 = el.getBoundingClientRect();
+          if (Math.abs(r1.top - r0.top) <= 0.5 && Math.abs(r1.height - r0.height) <= 0.5) {
+            el.style.setProperty("bottom", "auto", "important");
+            var r2 = el.getBoundingClientRect();
+            if (Math.abs(r2.top - r0.top) > 0.5) return true;
+          }
+        } catch (e) {
+        } finally {
+          if (prev === null) el.removeAttribute("style");
+          else el.setAttribute("style", prev);
+        }
+        return false;
+      }
+      function canHostSibling2(par) {
+        if (!par) return false;
+        if (par === doc.body || par === doc.documentElement) return true;
+        var pd = disp(par);
+        return pd !== "none" && pd !== "inline" && !FLEX_GRID_RE2.test(pd) && !LAYOUT_CONTAINER_RE2.test(pd);
+      }
+      function isVert2(el) {
+        var c = cssOf(el);
+        if (!c) return false;
+        var wm = c.writingMode || "";
+        return wm.indexOf("vertical") === 0 || wm.indexOf("sideways") === 0;
+      }
+      function hasClamp2(el) {
+        var c = cssOf(el);
+        if (!c) return false;
+        return !!(c.webkitLineClamp && c.webkitLineClamp !== "none") || !!(c.lineClamp && c.lineClamp !== "none");
+      }
+      function needsOutside2(el) {
+        if (isVert2(el) || hasClamp2(el)) return true;
+        var c = cssOf(el);
+        if (!c) return false;
+        if (c.position === "fixed" || c.position === "sticky") {
+          return c.height !== "auto" || c.maxHeight !== "none" || c.overflowX !== "visible" || c.overflowY !== "visible";
+        }
+        return false;
+      }
+      function isTextVisible2(node) {
+        var el = node.parentElement;
+        if (!el) return false;
+        var c = cssOf(el);
+        if (!c) return false;
+        if (c.visibility === "hidden" || c.visibility === "collapse") return false;
+        try {
+          var range = doc.createRange();
+          range.selectNodeContents(node);
+          return range.getClientRects().length > 0;
+        } catch (e) { return true; }
+      }
+      function translationColor2(host) {
+        var cur = host;
+        while (cur && cur.nodeType === 1) {
+          var c = cssOf(cur);
+          var bg = c && c.backgroundColor || "";
+          var m = bg.match(/rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)(?:[,\s/]+(\d*\.?\d+))?\s*\)/i);
+          if (m) {
+            var al = m[4] === undefined ? 1 : Number(m[4]);
+            if (al > 0.15) {
+              var lum = (0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3])) / 255;
+              return lum < 0.52 ? "#ffffff" : "#0b63b6";
+            }
+          }
+          cur = cur.parentElement;
+        }
+        return "#0b63b6";
+      }
+      function pinyinTextFor2(sentence) {
+        var chars = Array.from(sentence || "");
+        var pys = resolveContextPinyinArray(sentence);
+        var out = "";
+        for (var i = 0; i < chars.length; i++) {
+          var ch = chars[i];
+          if (CHINESE_RE.test(ch)) {
+            if (out && !/\s$/.test(out)) out += " ";
+            out += pys[i] || getPinyin(ch);
+          } else if (/\s/.test(ch)) {
+            if (out && !/\s$/.test(out)) out += " ";
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+      // A translation nested inside a constrained fixed/sticky bar would be
+      // clipped (or stretch the bar over the page). Hand the block to the bar
+      // itself and place it right after the bar in normal flow instead.
+      function constrainedFixedAncestor2(el) {
+        var cur = el && el.parentElement;
+        while (cur && cur !== doc.body && cur !== doc.documentElement) {
+          var c = cssOf(cur);
+          if (c && (c.position === "fixed" || c.position === "sticky")) {
+            if (c.height !== "auto" || c.maxHeight !== "none" ||
+                c.overflowX !== "visible" || c.overflowY !== "visible") return cur;
+          }
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+      function findHost(el) {
+        var cur = el;
+        while (cur && cur.nodeType === 1) {
+          if (cur === doc.documentElement) return null;
+          if (cur === doc.body) return { host: cur, after: false, mode: "flow" };
+          var d = disp(cur);
+          if (d === "none") return null;
+          var fixedAnc = constrainedFixedAncestor2(cur);
+          if (fixedAnc) {
+            if (canHostSibling2(fixedAnc.parentElement)) return { host: fixedAnc, after: true, mode: "after" };
+            cur = fixedAnc.parentElement;
+            continue;
+          }
+          var par = cur.parentElement;
+          var pd = par ? disp(par) : "";
+          if (FLEX_GRID_RE2.test(pd) && !hasClamp2(cur)) {
+            var wf = cur.getBoundingClientRect ? cur.getBoundingClientRect().width : 0;
+            if (wf < 80 && !hasBlockChild2(cur)) { cur = par; continue; }
+          }
+          if (d === "inline" || d === "contents") {
+            cur = par;
+            continue;
+          }
+          if (ATOMIC_INLINE_RE2.test(d)) {
+            var w = cur.getBoundingClientRect ? cur.getBoundingClientRect().width : 0;
+            var isFlexItem = FLEX_GRID_RE2.test(pd);
+            if (w >= 120 || hasBlockChild2(cur) || (isFlexItem && w >= 80)) {
+              if (canHostSibling2(par) && needsOutside2(cur)) return { host: cur, after: true, mode: "after" };
+              return { host: cur, after: false, mode: "overlay" };
+            }
+            cur = par;
+            continue;
+          }
+          if (FLEX_GRID_RE2.test(d) || LAYOUT_CONTAINER_RE2.test(d)) {
+            if (canHostSibling2(par)) return { host: cur, after: true, mode: "after" };
+            cur = par;
+            continue;
+          }
+          if (canHostSibling2(par) && needsOutside2(cur)) return { host: cur, after: true, mode: "after" };
+          // Narrow shrink-to-fit boxes (floated badges, absolute labels, floating
+          // tags) would force the translation into a one-word-per-line column and
+          // alter the host's own size. Let their wider surrounding block carry it;
+          // hosts with real block children (cards, floated columns) keep it.
+          var cStyle = cssOf(cur);
+          if (cStyle && (cStyle.float !== "none" || cStyle.position === "absolute" || cStyle.position === "fixed") && !hasBlockChild2(cur)) {
+            var rr = cur.getBoundingClientRect();
+            if (rr.width > 0 && rr.width < 110 && par && par !== doc.body && par !== doc.documentElement) {
+              cur = par;
+              continue;
+            }
+          }
+          var mode = "flow";
+          var pos = cStyle && cStyle.position;
+          if ((pos === "fixed" || pos === "absolute") && isBottomAnchored2(cur)) mode = "above";
+          return { host: cur, after: false, mode: mode };
+        }
+        return null;
+      }
+      function prepareHostMode(host, mode) {
+        if (!host || !host.setAttribute) return;
+        if (mode !== "overlay" && mode !== "above") return;
+        if (host.getAttribute("data-wry-tr-mode") === mode) return;
+        var c = cssOf(host);
+        if (!c) return;
+        // Read every base metric BEFORE toggling the mode attribute:
+        // getComputedStyle returns a live view, and mode CSS changes the box.
+        var r = host.getBoundingClientRect();
+        var ch = parseFloat(c.height) || r.height;
+        var boxSizing = c.boxSizing;
+        var position = c.position;
+        var padL = c.paddingLeft || "0px";
+        var padR = c.paddingRight || "0px";
+        var padB = c.paddingBottom || "0px";
+        var padT = c.paddingTop || "0px";
+        host.setAttribute("data-wry-tr-mode", mode);
+        host.style.setProperty("--wry-tr-h-base", (Math.round(ch * 100) / 100) + "px");
+        host.style.setProperty("--wry-tr-h-add", boxSizing === "border-box" ? "var(--wry-tr-reserve)" : "0px");
+        host.style.setProperty("--wry-tr-pl-base", padL);
+        host.style.setProperty("--wry-tr-pr-base", padR);
+        if (mode === "overlay") {
+          if (position === "static") host.setAttribute("data-wry-tr-relative", "true");
+          host.style.setProperty("--wry-tr-pb-base", padB);
+        } else {
+          host.style.setProperty("--wry-tr-pt-base", padT);
+        }
+      }
+      var hosts = new Map();
+      var leadingPunct = new Map();
+      var walker = doc.createTreeWalker(doc.body, 4, null, false);
+      var node;
+      while ((node = walker.nextNode())) {
+        var parent = node.parentElement;
+        if (!parent || SKIP_TAGS[parent.tagName]) continue;
+        var raw = node.nodeValue || "";
+        var hasZh = CHINESE_RE.test(raw);
+        var punctOnly = !hasZh && isPunctOnly2(raw);
+        if (!hasZh && !punctOnly) continue;
+        if (parent.closest && parent.closest(SKIP)) continue;
+        if (!isTextVisible2(node)) continue;
+        var anchor = findHost(parent);
+        var host = anchor && anchor.host;
+        if (!host || (host.closest && host.closest(SKIP))) continue;
+        var rec = hosts.get(host);
+        if (!rec) {
+          if (!hasZh) {
+            var lead = leadingPunct.get(host);
+            if (!lead) { lead = []; leadingPunct.set(host, lead); }
+            lead.push(node);
+            continue;
+          }
+          var leadNodes = leadingPunct.get(host) || [];
+          rec = {
+            texts: leadNodes.map(function (n) { return n.nodeValue || ""; }),
+            nodes: leadNodes.slice(),
+            after: !!anchor.after,
+            mode: anchor.mode || "flow"
+          };
+          hosts.set(host, rec);
+          leadingPunct.delete(host);
+        }
+        rec.texts.push(raw);
+        rec.nodes.push(node);
+      }
+      var entries = [];
+      hosts.forEach(function (rec, host) {
+        var sentences = splitSentences(rec.texts.join("")).filter(containsChinese);
+        if (!sentences.length) return;
+        var block = doc.createElement("span");
+        block.className = "wry-tr-block";
+        block.setAttribute("data-wry-tr-block", "1");
+        var color = translationColor2(host);
+        block.style.setProperty("--wry-tr-color", color);
+        block.style.setProperty("--wry-tr-py-color", color === "#ffffff" ? "#e5e7eb" : "#52525b");
+        block.__wryTrSourceNodes = rec.nodes;
+        for (var i = 0; i < sentences.length; i++) {
+          if (state.showPinyin) {
+            var py = doc.createElement("span");
+            py.className = "wry-tr-py";
+            py.textContent = pinyinTextFor2(sentences[i]);
+            block.appendChild(py);
+          }
+          var line = null;
+          if (state.showTranslation) {
+            line = doc.createElement("span");
+            line.className = "wry-tr-line";
+            line.textContent = "\u2026";
+            block.appendChild(line);
+          }
+          entries.push({ sentence: sentences[i], wrapper: block, blocks: [], trEl: line, compact: false });
+        }
+        if (!rec.after) prepareHostMode(host, rec.mode);
+        if (rec.after && host.parentNode) {
+          host.parentNode.insertBefore(block, host.nextSibling);
+        } else {
+          host.appendChild(block);
+        }
+      });
+      return entries;
+    }
+
+    // Center the translation/pinyin column on the original Chinese text rather
+    // than on the (often much wider) host box. Long rows wrap normally inside
+    // the shifted column; short labels keep a usable minimum width.
+    function alignIframeTrBlock(doc, block) {
+      var srcNodes = block && block.__wryTrSourceNodes;
+      if (!srcNodes || !srcNodes.length) return;
+      var br = block.getBoundingClientRect();
+      if (!br.width) return;
+      var left = Infinity, right = -Infinity, seen = false;
+      for (var i = 0; i < srcNodes.length; i++) {
+        var node = srcNodes[i];
+        if (!node || !node.isConnected) continue;
+        try {
+          var range = doc.createRange();
+          range.selectNodeContents(node);
+          var rects = range.getClientRects();
+          for (var j = 0; j < rects.length; j++) {
+            var rect = rects[j];
+            if (rect.width > 0 && rect.height > 0) {
+              if (rect.left < left) left = rect.left;
+              if (rect.right > right) right = rect.right;
+              seen = true;
+            }
+          }
+        } catch (e) {}
+      }
+      if (!seen) return;
+      var width = br.width;
+      var minWidth = Math.min(width, 100);
+      var center = (left + right) / 2 - br.left;
+      center = Math.max(minWidth / 2, Math.min(width - minWidth / 2, center));
+      var delta = center - width / 2;
+      var padLeft = Math.max(0, delta * 2);
+      var padRight = Math.max(0, -delta * 2);
+      block.style.setProperty("--wry-tr-pad-l", (Math.round(padLeft * 100) / 100) + "px");
+      block.style.setProperty("--wry-tr-pad-r", (Math.round(padRight * 100) / 100) + "px");
+    }
+
+    // Reserve exact height for overlay/above hosts and expand only clipping or
+    // fixed-height ancestors that actually contain a translation block.
+    function applyIframePostLayout(doc) {
+      if (!doc || !doc.querySelector || !doc.querySelector(".wry-tr-block")) return;
+      var win = doc.defaultView;
+      doc.querySelectorAll(".wry-tr-block").forEach(function (block) {
+        alignIframeTrBlock(doc, block);
+      });
+      function cssOf(el) {
+        try { return win && win.getComputedStyle ? win.getComputedStyle(el) : getComputedStyle(el); }
+        catch (e) { return null; }
+      }
+      doc.querySelectorAll('[data-wry-tr-mode="overlay"], [data-wry-tr-mode="above"]').forEach(function (host) {
+        var block = null;
+        for (var i = 0; i < host.children.length; i++) {
+          var ch = host.children[i];
+          if (ch.classList && ch.classList.contains("wry-tr-block")) { block = ch; break; }
+        }
+        if (!block) return;
+        var h = block.getBoundingClientRect().height;
+        var reserve = h > 0 ? Math.ceil(h * 100) / 100 + 4 : 0;
+        host.style.setProperty("--wry-tr-reserve", reserve + "px");
+      });
+      for (var iter = 0; iter < 12; iter++) {
+        var changed = false;
+        var blocks = doc.querySelectorAll(".wry-tr-block");
+        for (var bi = 0; bi < blocks.length; bi++) {
+          var block = blocks[bi];
+          var br = block.getBoundingClientRect();
+          if (br.width === 0 && br.height === 0) continue;
+          var cur = block.parentElement;
+          while (cur && cur !== doc.body && cur !== doc.documentElement) {
+            if (cur.getAttribute && cur.getAttribute("data-wry-tr-expanded") === "true") {
+              cur = cur.parentElement;
+              continue;
+            }
+            var cs = cssOf(cur);
+            if (!cs) break;
+            if (cs.position === "fixed" || cs.position === "sticky") {
+              cur = cur.parentElement;
+              continue;
+            }
+            var ar = cur.getBoundingClientRect();
+            var outside = br.bottom > ar.bottom + 1.5 || br.top < ar.top - 1.5;
+            if (outside) {
+              var clips = cs.overflowY !== "visible";
+              var maxH = cs.maxHeight !== "none";
+              var lineClamped = (cs.webkitLineClamp && cs.webkitLineClamp !== "none") ||
+                (cs.lineClamp && cs.lineClamp !== "none");
+              var overflows = cur.clientHeight > 0 && cur.scrollHeight > cur.clientHeight + 1;
+              if (clips || maxH || lineClamped || overflows) {
+                if (!cur.hasAttribute("data-wry-tr-expanded")) {
+                  var chh = parseFloat(cs.height);
+                  var baseH = chh > 0 ? chh : ar.height;
+                  var deficit = br.top < ar.top - 1.5 ? (ar.top - br.top) : 0;
+                  if (baseH > 0 || deficit > 0) {
+                    cur.style.setProperty("--wry-tr-min-h", (Math.round((baseH + deficit) * 100) / 100) + "px");
+                  }
+                }
+                cur.setAttribute("data-wry-tr-expanded", "true");
+                changed = true;
+              }
+            }
+            cur = cur.parentElement;
+          }
+        }
+        if (!changed) break;
+      }
+    }
+
     function annotateIframeDoc(doc) {
       if (!doc || !doc.body) return [];
       var win = doc.defaultView;
@@ -6868,8 +7316,29 @@
       doc.querySelectorAll("wry-hsk").forEach(function (el) {
         if (el.parentNode) el.parentNode.replaceChild(doc.createTextNode(el.textContent || ""), el);
       });
+      doc.querySelectorAll(".wry-tr-block").forEach(function (el) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
       doc.querySelectorAll('[data-wry-expanded="true"]').forEach(function (el) {
         el.removeAttribute("data-wry-expanded");
+      });
+      doc.querySelectorAll('[data-wry-tr-expanded="true"]').forEach(function (el) {
+        el.removeAttribute("data-wry-tr-expanded");
+        el.style.removeProperty("--wry-tr-min-h");
+        if (el.getAttribute("style") === "") el.removeAttribute("style");
+      });
+      doc.querySelectorAll('[data-wry-tr-mode], [data-wry-tr-relative]').forEach(function (el) {
+        el.removeAttribute("data-wry-tr-mode");
+        el.removeAttribute("data-wry-tr-relative");
+        el.style.removeProperty("--wry-tr-h-base");
+        el.style.removeProperty("--wry-tr-h-add");
+        el.style.removeProperty("--wry-tr-pb-base");
+        el.style.removeProperty("--wry-tr-pt-base");
+        el.style.removeProperty("--wry-tr-pl-base");
+        el.style.removeProperty("--wry-tr-pr-base");
+        el.style.removeProperty("--wry-tr-reserve");
+        el.style.removeProperty("--wry-tr-min-h");
+        if (el.getAttribute("style") === "") el.removeAttribute("style");
       });
       doc.body.normalize();
 
@@ -6887,6 +7356,7 @@
         "img{opacity:1!important;visibility:visible!important;}" +
         // Reveal collapsed/clipped sections so annotated text is never cut off.
         "[data-wry-expanded='true']{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;-webkit-line-clamp:none!important;line-clamp:none!important;-webkit-box-orient:vertical!important;text-overflow:clip!important;white-space:normal!important;line-height:normal!important;}" +
+        "[data-wry-tr-expanded=\"true\"] {\n  height: auto !important;\n  min-height: var(--wry-tr-min-h, 0px) !important;\n  max-height: none !important;\n  -webkit-line-clamp: none !important;\n  line-clamp: none !important;\n  text-overflow: clip !important;\n}\n/* Overflow is intentionally NOT forced to visible: containers that used\n   overflow:hidden to form a BFC and contain floats must keep doing so, and\n   horizontal clipping (marquees, carousels) must stay as authored. With\n   height:auto nothing is clipped vertically. */\n/* Inline-level / bottom-anchored hosts reserve room inside their own box: the\n   original text stays exactly where the site put it (baseline/anchors intact)\n   and only the host's outer height grows. */\n[data-wry-tr-relative=\"true\"] { position: relative !important; }\n[data-wry-tr-mode=\"overlay\"],\n[data-wry-tr-mode=\"above\"] {\n  height: calc(var(--wry-tr-h-base, 0px) + var(--wry-tr-h-add, 0px)) !important;\n  min-height: 0 !important;\n  max-height: none !important;\n}\n[data-wry-tr-mode=\"overlay\"] {\n  padding-bottom: calc(var(--wry-tr-pb-base, 0px) + var(--wry-tr-reserve, 0px)) !important;\n}\n[data-wry-tr-mode=\"above\"] {\n  padding-top: calc(var(--wry-tr-pt-base, 0px) + var(--wry-tr-reserve, 0px)) !important;\n}\n[data-wry-tr-mode=\"overlay\"] > .wry-tr-block,\n[data-wry-tr-mode=\"above\"] > .wry-tr-block {\n  position: absolute !important;\n  left: var(--wry-tr-pl-base, 0px) !important;\n  right: var(--wry-tr-pr-base, 0px) !important;\n  width: auto !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  margin: 0 !important;\n  z-index: 1 !important;\n}\n[data-wry-tr-mode=\"overlay\"] > .wry-tr-block { top: auto !important; bottom: 0 !important; }\n[data-wry-tr-mode=\"above\"] > .wry-tr-block { top: 0 !important; bottom: auto !important; }\n.wry-tr-block {\n  all: initial !important;\n  display: block !important;\n  position: static !important;\n  float: none !important;\n  clear: none !important;\n  width: 0 !important;\n  min-width: 100% !important;\n  max-width: 100% !important;\n  height: auto !important;\n  min-height: 0 !important;\n  max-height: none !important;\n  margin: 4px 0 0 0 !important;\n  padding: 0 var(--wry-tr-pad-r, 0px) 0 var(--wry-tr-pad-l, 0px) !important;\n  border: 0 !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  text-indent: 0 !important;\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  word-spacing: normal !important;\n  white-space: normal !important;\n  overflow: visible !important;\n  box-sizing: border-box !important;\n  font-family: system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif !important;\n  font-size: clamp(11px, 0.78em, 16px) !important;\n  font-weight: 400 !important;\n  font-style: normal !important;\n  line-height: 1.35 !important;\n  color: var(--wry-tr-color, #0b63b6) !important;\n  text-align: center !important;\n  direction: ltr !important;\n  writing-mode: horizontal-tb !important;\n  text-orientation: mixed !important;\n  opacity: 1 !important;\n  visibility: visible !important;\n  text-shadow: none !important;\n  text-decoration: none !important;\n  overflow-wrap: break-word !important;\n  word-break: normal !important;\n  -webkit-user-select: none !important;\n  user-select: none !important;\n}\n.wry-tr-line,\n.wry-tr-py {\n  all: initial !important;\n  display: block !important;\n  position: static !important;\n  float: none !important;\n  clear: none !important;\n  width: auto !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  height: auto !important;\n  min-height: 0 !important;\n  max-height: none !important;\n  margin: 0 !important;\n  padding: 0 !important;\n  border: 0 !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  box-sizing: border-box !important;\n  font-style: normal !important;\n  text-indent: 0 !important;\n  text-transform: none !important;\n  text-decoration: none !important;\n  text-shadow: none !important;\n  letter-spacing: normal !important;\n  word-spacing: normal !important;\n  white-space: normal !important;\n  direction: ltr !important;\n  writing-mode: horizontal-tb !important;\n  text-orientation: mixed !important;\n  overflow: visible !important;\n  overflow-wrap: break-word !important;\n  word-break: normal !important;\n  text-align: center !important;\n}\n.wry-tr-line {\n  font: inherit !important;\n  color: inherit !important;\n  line-height: inherit !important;\n}\n.wry-tr-py {\n  font-family: inherit !important;\n  font-size: clamp(10px, 0.8em, 14px) !important;\n  font-weight: 400 !important;\n  line-height: 1.25 !important;\n  color: var(--wry-tr-py-color, #52525b) !important;\n  letter-spacing: 0.01em !important;\n}\n.wry-tr-line + .wry-tr-py { margin-top: 3px !important; }\n.wry-tr-py + .wry-tr-line { margin-top: 1px !important; }\n.wry-tr-py + .wry-tr-py { margin-top: 2px !important; }\n.wry-tr-line:empty, .wry-tr-py:empty { display: none !important; }" +
         // --- WRY annotation elements: reset so host page styles can't break them. ---
         "wry-s,wry-line,wry-c,wry-hz,wry-py,wry-pad,wry-tr,wry-hsk{background-image:none!important;float:none!important;position:static!important;height:auto!important;max-height:none!important;border:0!important;box-sizing:border-box!important;font-style:normal!important;text-decoration:none!important;}" +
         // Sentence wrapper: inline-block holds per-character blocks + translation line, but never breaks surrounding inline flow.
@@ -6899,7 +7369,7 @@
         "wry-pad{display:inline!important;line-height:1.2!important;}wry-tr:empty{display:none!important;margin:0!important;}" +
         "wry-s[data-wry-dark='true'] wry-py{color:rgba(255,255,255,0.95)!important;text-shadow:0 1px 2px rgba(0,0,0,0.65)!important;}" +
         "wry-s[data-wry-dark='true'] wry-tr{color:#dbeafe!important;text-shadow:0 1px 2px rgba(0,0,0,0.65)!important;}" +
-        "wry-tr{display:block!important;font-size:" + trPx + "!important;color:#1d4ed8!important;line-height:1.4!important;margin-top:2px!important;white-space:normal!important;-webkit-user-select:none!important;user-select:none!important;}" +
+        "wry-tr{display:block!important;font-size:" + trPx + "!important;color:#1d4ed8!important;line-height:1.4!important;margin-top:2px!important;text-align:center!important;white-space:normal!important;-webkit-user-select:none!important;user-select:none!important;}" +
         "wry-hsk{display:inline!important;border-radius:3px!important;padding:0 1px!important;}" +
         // --- HSK selective highlighting (per-level toggles, hsk2 1-6 / hsk3 1-9) ---
         ".hsk-lv1{background:rgba(220,252,231,0.92)!important;color:#14532d!important;box-shadow:inset 0 -2px 0 #2e9e4f!important;}" +
@@ -6929,6 +7399,12 @@
       var nodes = [];
       var cur;
       while ((cur = walker.nextNode())) nodes.push(cur);
+
+      // Translation without pinyin/HSK: preserve the site's original text layout
+      // and just append one translation block beneath each text host.
+      if ((state.showTranslation || state.showPinyin) && state.hskMode === "off") {
+        return annotateIframeLayoutTranslations(doc);
+      }
 
       var entries = [];
       if (!state.showPinyin && !state.showTranslation) {
@@ -7134,6 +7610,48 @@
     }
 
     // ===== SELECTION POPUP =====
+    function savePopupPrefs() {
+      try {
+        localStorage.setItem(POPUP_PREFS_KEY, JSON.stringify({
+          pinyin: state.popupShowPinyin,
+          translation: state.popupShowTranslation
+        }));
+      } catch (e) {}
+    }
+    function syncPopupToggles() {
+      var pyBtn = document.getElementById("popup-toggle-pinyin");
+      var trBtn = document.getElementById("popup-toggle-trans");
+      if (pyBtn) {
+        pyBtn.textContent = "Pinyin " + (state.popupShowPinyin ? "ON" : "OFF");
+        pyBtn.setAttribute("aria-pressed", state.popupShowPinyin ? "true" : "false");
+      }
+      if (trBtn) {
+        trBtn.textContent = "Translation " + (state.popupShowTranslation ? "ON" : "OFF");
+        trBtn.setAttribute("aria-pressed", state.popupShowTranslation ? "true" : "false");
+      }
+      var pySec = document.getElementById("popup-pinyin-section");
+      var trSec = document.getElementById("popup-trans-section");
+      if (pySec) pySec.classList.toggle("popup-section-hidden", !state.popupShowPinyin);
+      if (trSec) trSec.classList.toggle("popup-section-hidden", !state.popupShowTranslation);
+    }
+    function ensurePopupTranslation() {
+      var popup = document.getElementById("selection-popup");
+      if (!popup || popup.classList.contains("hidden") || !state.popupShowTranslation) return;
+      var text = state.popupText || "";
+      if (!text) return;
+      var trEl = document.getElementById("popup-trans");
+      if (!trEl) return;
+      var key = state.targetLang + "::" + text;
+      var cached = state.translations[key];
+      if (cached) { trEl.textContent = cached; return; }
+      trEl.textContent = "Translating...";
+      translateChunk([text], state.targetLang).then(function (map) {
+        if ((state.popupText || "") !== text) return;
+        var live = document.getElementById("popup-trans");
+        if (!live) return;
+        live.textContent = map[text] || "Pinyin & HSK levels ready (offline translation unavailable).";
+      });
+    }
     function showSelectionPopup(text) {
       var clean = (text || "").trim();
       if (!state.selectionEnabled || !containsChinese(clean)) return;
@@ -7162,16 +7680,27 @@
         }
         hzEl.appendChild(s1);
       }
-      trEl.textContent = state.translations[state.targetLang + "::" + clean] || "Translating...";
+      state.popupText = clean;
+      var trKey = state.targetLang + "::" + clean;
+      trEl.textContent = state.translations[trKey] || (state.popupShowTranslation ? "Translating..." : "");
       popup.dataset.speakText = extractChineseOnly(clean) || clean;
       popup.classList.remove("hidden");
-      if (!state.translations[state.targetLang + "::" + clean]) {
-        translateChunk([clean], state.targetLang).then(function (map) {
-          trEl.textContent = map[clean] || "Pinyin & HSK levels ready (offline translation unavailable).";
-        });
-      }
+      syncPopupToggles();
+      ensurePopupTranslation();
     }
 
+    document.getElementById("popup-toggle-pinyin").onclick = function () {
+      state.popupShowPinyin = !state.popupShowPinyin;
+      savePopupPrefs();
+      syncPopupToggles();
+    };
+    document.getElementById("popup-toggle-trans").onclick = function () {
+      state.popupShowTranslation = !state.popupShowTranslation;
+      savePopupPrefs();
+      syncPopupToggles();
+      if (state.popupShowTranslation) ensurePopupTranslation();
+    };
+    syncPopupToggles();
     document.getElementById("popup-close-btn").onclick = function () {
       document.getElementById("selection-popup").classList.add("hidden");
     };
@@ -7314,6 +7843,7 @@
         var entries = annotateIframeDoc(doc);
         state.iframeEntries = entries;
         state.sentences = entries.map(function (e) { return e.sentence; });
+        try { applyIframePostLayout(doc); } catch (e) {}
         var h = Math.max(540, doc.body ? doc.body.scrollHeight + 24 : 700);
         iframeEl.style.height = h + "px";
 
@@ -7323,14 +7853,19 @@
             var sel = doc.getSelection();
             if (!sel || sel.rangeCount === 0) return;
             var frag = sel.getRangeAt(0).cloneContents();
-            frag.querySelectorAll("wry-py, wry-tr").forEach(function (n) { n.remove(); });
+            frag.querySelectorAll("wry-py, wry-tr, .wry-tr-block").forEach(function (n) { n.remove(); });
             var txt = (frag.textContent || sel.toString()).replace(/\s+/g, " ").trim();
             if (containsChinese(txt)) showSelectionPopup(txt);
           }, 80);
         }
         doc.addEventListener("mouseup", frameSelection);
         doc.addEventListener("touchend", frameSelection, { passive: true });
-        doc.addEventListener("selectionchange", frameSelection);
+        doc.addEventListener("keyup", function (ev) {
+          var t = ev.target;
+          if (t && t.closest && t.closest("input, textarea, [contenteditable='true']")) return;
+          var key = ev.key || "";
+          if (key === "Shift" || ((key === "a" || key === "A") && (ev.ctrlKey || ev.metaKey))) frameSelection();
+        });
 
         // propagate pop-out mode into links + nested sublinks
         try { if (isPopoutMode && iframeEl && iframeEl.id === "popout-iframe" && !doc.__wryPopoutLinksBound) {
@@ -7365,6 +7900,7 @@
               }
             });
             reexpandAll(doc);
+            applyIframePostLayout(doc);
             var nh = Math.max(540, doc.body ? doc.body.scrollHeight + 24 : 700);
             iframeEl.style.height = nh + "px";
           });
@@ -7398,6 +7934,7 @@
       var entries = annotateIframeDoc(doc);
       state.iframeEntries = entries;
       state.sentences = entries.map(function (e) { return e.sentence; });
+      try { applyIframePostLayout(doc); } catch (e) {}
       try {
         var h = Math.max(540, doc.body ? doc.body.scrollHeight + 24 : 700);
         f.style.height = h + "px";
@@ -7408,7 +7945,7 @@
             var tr = state.translations[state.targetLang + "::" + e.sentence.trim()];
             if (tr) { if (e.trEl) e.trEl.textContent = tr; else if (e.compact) e.wrapper.title = tr; }
           });
-          try { reexpandAll(f.contentDocument); var nh = Math.max(540, f.contentDocument.body ? f.contentDocument.body.scrollHeight + 24 : 700); f.style.height = nh + "px"; } catch (e) {}
+          try { reexpandAll(f.contentDocument); applyIframePostLayout(f.contentDocument); var nh = Math.max(540, f.contentDocument.body ? f.contentDocument.body.scrollHeight + 24 : 700); f.style.height = nh + "px"; } catch (e) {}
         });
       }
     }
@@ -8131,8 +8668,24 @@
       ".zh-char-block .zh-pinyin{color:#555!important;background:transparent!important;border-radius:0!important;padding:0!important;box-shadow:none!important;}" +
       ".zh-pad{display:inline-block!important;vertical-align:top!important;line-height:1.2!important;}" +
       ".zh-translation:empty{display:none!important;margin:0!important;}" +
-      ".zh-translation{display:block!important;font-size:11px!important;color:#0070c0!important;line-height:1.2!important;margin-top:2px!important;white-space:normal!important;-webkit-user-select:none!important;user-select:none!important;}" +
+      ".zh-translation{display:block!important;font-size:11px!important;color:#0070c0!important;line-height:1.2!important;margin-top:2px!important;text-align:center!important;white-space:normal!important;-webkit-user-select:none!important;user-select:none!important;}" +
       ".zh-sentence .zh-char-block.wry-tts-active{background:rgba(255,213,66,0.45)!important;border-radius:4px!important;box-shadow:inset 0 -2px 0 #f0c419!important;}";
+    var WRY_TR_CSS =
+      "[data-wry-tr-expanded=\"true\"] {\n  height: auto !important;\n  min-height: var(--wry-tr-min-h, 0px) !important;\n  max-height: none !important;\n  -webkit-line-clamp: none !important;\n  line-clamp: none !important;\n  text-overflow: clip !important;\n}\n/* Overflow is intentionally NOT forced to visible: containers that used\n   overflow:hidden to form a BFC and contain floats must keep doing so, and\n   horizontal clipping (marquees, carousels) must stay as authored. With\n   height:auto nothing is clipped vertically. */\n/* Inline-level / bottom-anchored hosts reserve room inside their own box: the\n   original text stays exactly where the site put it (baseline/anchors intact)\n   and only the host's outer height grows. */\n[data-wry-tr-relative=\"true\"] { position: relative !important; }\n[data-wry-tr-mode=\"overlay\"],\n[data-wry-tr-mode=\"above\"] {\n  height: calc(var(--wry-tr-h-base, 0px) + var(--wry-tr-h-add, 0px)) !important;\n  min-height: 0 !important;\n  max-height: none !important;\n}\n[data-wry-tr-mode=\"overlay\"] {\n  padding-bottom: calc(var(--wry-tr-pb-base, 0px) + var(--wry-tr-reserve, 0px)) !important;\n}\n[data-wry-tr-mode=\"above\"] {\n  padding-top: calc(var(--wry-tr-pt-base, 0px) + var(--wry-tr-reserve, 0px)) !important;\n}\n[data-wry-tr-mode=\"overlay\"] > .wry-tr-block,\n[data-wry-tr-mode=\"above\"] > .wry-tr-block {\n  position: absolute !important;\n  left: var(--wry-tr-pl-base, 0px) !important;\n  right: var(--wry-tr-pr-base, 0px) !important;\n  width: auto !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  margin: 0 !important;\n  z-index: 1 !important;\n}\n[data-wry-tr-mode=\"overlay\"] > .wry-tr-block { top: auto !important; bottom: 0 !important; }\n[data-wry-tr-mode=\"above\"] > .wry-tr-block { top: 0 !important; bottom: auto !important; }\n.wry-tr-block {\n  all: initial !important;\n  display: block !important;\n  position: static !important;\n  float: none !important;\n  clear: none !important;\n  width: 0 !important;\n  min-width: 100% !important;\n  max-width: 100% !important;\n  height: auto !important;\n  min-height: 0 !important;\n  max-height: none !important;\n  margin: 4px 0 0 0 !important;\n  padding: 0 var(--wry-tr-pad-r, 0px) 0 var(--wry-tr-pad-l, 0px) !important;\n  border: 0 !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  text-indent: 0 !important;\n  text-transform: none !important;\n  letter-spacing: normal !important;\n  word-spacing: normal !important;\n  white-space: normal !important;\n  overflow: visible !important;\n  box-sizing: border-box !important;\n  font-family: system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif !important;\n  font-size: clamp(11px, 0.78em, 16px) !important;\n  font-weight: 400 !important;\n  font-style: normal !important;\n  line-height: 1.35 !important;\n  color: var(--wry-tr-color, #0b63b6) !important;\n  text-align: center !important;\n  direction: ltr !important;\n  writing-mode: horizontal-tb !important;\n  text-orientation: mixed !important;\n  opacity: 1 !important;\n  visibility: visible !important;\n  text-shadow: none !important;\n  text-decoration: none !important;\n  overflow-wrap: break-word !important;\n  word-break: normal !important;\n  -webkit-user-select: none !important;\n  user-select: none !important;\n}\n.wry-tr-line,\n.wry-tr-py {\n  all: initial !important;\n  display: block !important;\n  position: static !important;\n  float: none !important;\n  clear: none !important;\n  width: auto !important;\n  min-width: 0 !important;\n  max-width: none !important;\n  height: auto !important;\n  min-height: 0 !important;\n  max-height: none !important;\n  margin: 0 !important;\n  padding: 0 !important;\n  border: 0 !important;\n  background: transparent !important;\n  box-shadow: none !important;\n  box-sizing: border-box !important;\n  font-style: normal !important;\n  text-indent: 0 !important;\n  text-transform: none !important;\n  text-decoration: none !important;\n  text-shadow: none !important;\n  letter-spacing: normal !important;\n  word-spacing: normal !important;\n  white-space: normal !important;\n  direction: ltr !important;\n  writing-mode: horizontal-tb !important;\n  text-orientation: mixed !important;\n  overflow: visible !important;\n  overflow-wrap: break-word !important;\n  word-break: normal !important;\n  text-align: center !important;\n}\n.wry-tr-line {\n  font: inherit !important;\n  color: inherit !important;\n  line-height: inherit !important;\n}\n.wry-tr-py {\n  font-family: inherit !important;\n  font-size: clamp(10px, 0.8em, 14px) !important;\n  font-weight: 400 !important;\n  line-height: 1.25 !important;\n  color: var(--wry-tr-py-color, #52525b) !important;\n  letter-spacing: 0.01em !important;\n}\n.wry-tr-line + .wry-tr-py { margin-top: 3px !important; }\n.wry-tr-py + .wry-tr-line { margin-top: 1px !important; }\n.wry-tr-py + .wry-tr-py { margin-top: 2px !important; }\n.wry-tr-line:empty, .wry-tr-py:empty { display: none !important; }";
+    var WRY_BM_POPUP_CSS =
+      "#wry-translation-popup{position:fixed!important;z-index:2147483647!important;box-sizing:border-box!important;" +
+      "min-width:0!important;min-width:min(220px,calc(100vw - 24px))!important;" +
+      "max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;" +
+      "overflow-y:auto!important;overflow-x:hidden!important;overflow-wrap:anywhere!important;word-break:break-word!important;white-space:normal!important;}" +
+      "#wry-translation-popup *{box-sizing:border-box!important;max-width:100%!important;}" +
+      "#wry-translation-popup .wry-header{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:6px!important;margin-bottom:2px!important;padding-right:0!important;}" +
+      "#wry-translation-popup .wry-header-actions{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;min-width:0!important;}" +
+      "#wry-translation-popup .wry-close{position:static!important;flex:0 0 auto!important;width:28px!important;height:28px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;background:none!important;font-size:18px!important;line-height:1!important;cursor:pointer!important;color:#888!important;}" +
+      "#wry-translation-popup .wry-chinese,#wry-translation-popup .wry-pinyin,#wry-translation-popup .wry-translation{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;}" +
+      "#wry-translation-popup .wry-subtoggle{max-width:100%!important;white-space:nowrap!important;border:1px solid #c8d2e0!important;background:#f4f7fb!important;color:#1e5fbf!important;font-family:Arial,sans-serif!important;font-size:11px!important;font-weight:bold!important;border-radius:14px!important;padding:3px 10px!important;cursor:pointer!important;}" +
+      "#wry-translation-popup .wry-subtoggle[aria-pressed=\"true\"]{background:#e0f2fe!important;border-color:#7dd3fc!important;color:#075985!important;}" +
+      "#wry-translation-popup .wry-subtoggle[aria-pressed=\"false\"]{background:#f4f4f5!important;border-color:#d4d4d8!important;color:#71717a!important;opacity:0.8!important;}" +
+      "#wry-translation-popup .wry-section-hidden{display:none!important;}";
     function wryBookmarkletSettings() {
       return { pinyin: state.showPinyin, translation: state.showTranslation, selection: state.selectionEnabled, lang: state.targetLang, hsk: state.hskMode, disabled: (state.disabledLevels || []).slice().sort(function (a, b) { return a - b; }), density: state.density, textSize: state.textSize };
     }
@@ -8140,12 +8693,57 @@
       var s = wryBookmarkletSettings();
       var bases = wryCandidateBases(); var f = WRY_BM_FILES; var j = JSON.stringify;
       var safe = function (x) { return j(x).replace(/<\//g, "<\\/"); };
-      var code =
-        "(function(){var s=" + safe(s) + ";window.__WRY_PAGE_SETTINGS__=s;" +
-        "var bases=" + safe(bases) + ";var f=" + safe(f) + ";var i=0;" +
-        "function addStyle(href){var st=document.createElement('link');st.rel='stylesheet';st.href=href;(document.head||document.documentElement).appendChild(st);}" +
-        "function addExpand(){var st=document.createElement('style');st.id='wry-expand-styles';st.textContent=" + safe(WRY_EXPAND_CSS) + ";(document.head||document.documentElement).appendChild(st);}" +
-        "function pick(){if(window.WryPageRunner){addExpand();window.WryPageRunner.init(s);function markAll(){var zs=document.querySelectorAll('.zh-sentence');for(var k=0;k<zs.length;k++){var a=zs[k];while(a&&a!==document.body){a.setAttribute('data-wry-expanded','true');a=a.parentElement;}}}setTimeout(markAll,1200);setTimeout(markAll,3000);setTimeout(markAll,6000);return;}if(i>=bases.length){if(window.console)window.console.warn('Wangruanyin: no script base reachable.');return;}var b=bases[i++];addStyle(b+'page-styles.css');function L(j){if(j>=f.length){pick();return;}var n=document.createElement('script');n.src=b+f[j];n.onload=function(){L(j+1)};n.onerror=function(){pick()};(document.head||document.documentElement).appendChild(n);}L(0);}pick();})();";
+      var bm = [
+        "(function(){",
+        "var s=" + safe(s) + ";window.__WRY_PAGE_SETTINGS__=s;",
+        "var bases=" + safe(bases) + ";var f=" + safe(f) + ";var i=0;",
+        "function addStyle(href){var st=document.createElement('link');st.rel='stylesheet';st.href=href;(document.head||document.documentElement).appendChild(st);}",
+        "function addRawStyle(id,css){if(document.getElementById(id))return;var st=document.createElement('style');st.id=id;st.textContent=css;(document.head||document.documentElement).appendChild(st);}",
+        "function addExpand(){addRawStyle('wry-expand-styles'," + safe(WRY_EXPAND_CSS) + ");}",
+        "function addTrCss(){addRawStyle('wry-bm-tr-css'," + safe(WRY_TR_CSS) + ");}",
+        "function addPopupCss(){addRawStyle('wry-bm-popup-css'," + safe(WRY_BM_POPUP_CSS) + ");}",
+        // Never touch the host page's layout until annotations actually exist.
+        "function markAll(){var zs=document.querySelectorAll('.zh-sentence');for(var k=0;k<zs.length;k++){var a=zs[k];while(a&&a!==document.body){a.setAttribute('data-wry-expanded','true');a=a.parentElement;}}}",
+        "var expActive=false,expTimer=0,chkTimer=0;",
+        "function checkAnnotations(){if(!document.querySelector('.zh-sentence,.wry-tr-block'))return;if(!expActive){expActive=true;addExpand();setTimeout(markAll,80);setTimeout(markAll,1200);setTimeout(markAll,3000);setTimeout(markAll,6000);}else if(!expTimer){expTimer=setTimeout(function(){expTimer=0;markAll();},120);}}",
+        "function queueCheck(){if(chkTimer)return;chkTimer=setTimeout(function(){chkTimer=0;checkAnnotations();},120);}",
+        "function watchAnnotations(){if(window.__WRY_BM_EXPWATCH__)return;window.__WRY_BM_EXPWATCH__=true;try{var mo=new MutationObserver(queueCheck);mo.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}checkAnnotations();}",
+        // Keep the selection popup fully inside the viewport at all times.
+        "var popRaf=0;",
+        "function placePopup(){var p=document.getElementById('wry-translation-popup');if(!p)return;var de=document.documentElement;var vw=window.innerWidth||(de&&de.clientWidth)||300;var vh=window.innerHeight||(de&&de.clientHeight)||300;var M=12,maxW=Math.max(0,vw-M*2),maxH=Math.max(0,vh-M*2);p.style.setProperty('max-width',maxW+'px','important');p.style.setProperty('max-height',maxH+'px','important');p.style.setProperty('box-sizing','border-box','important');var r=p.getBoundingClientRect();var left=r.left,top=r.top,nl=left,nt=top;if(nl<M)nl=M;if(nl+r.width>vw-M)nl=Math.max(M,vw-r.width-M);if(nt<M)nt=M;if(nt+r.height>vh-M)nt=Math.max(M,vh-r.height-M);if(Math.abs(nl-left)>0.5||Math.abs(nt-top)>0.5){p.style.setProperty('left',Math.round(nl)+'px','important');p.style.setProperty('top',Math.round(nt)+'px','important');}}",
+        "function schedulePlace(){if(popRaf)return;var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16);};popRaf=raf(function(){popRaf=0;placePopup();});}",
+        // Upgrade popups rendered by older remote page-runner builds: add Pinyin/Translation toggles beside Read aloud, inside the header.
+        "function upgradePopup(p){if(!p||p.__wryBmPopupUpgraded)return;var header=p.querySelector('.wry-header');if(!header)return;var epy=p.querySelector('[data-wry-subtoggle=pinyin]'),etr=p.querySelector('[data-wry-subtoggle=translation]');if(epy||etr){p.__wryBmPopupUpgraded=true;return;}var tts=header.querySelector('.wry-tts');if(!tts)return;p.__wryBmPopupUpgraded=true;var group=header.querySelector('.wry-header-actions');if(!group){group=document.createElement('div');group.className='wry-header-actions';group.setAttribute('role','group');group.setAttribute('aria-label','Popup controls');header.insertBefore(group,tts);}group.appendChild(tts);var mk=function(name,label){var b=document.createElement('button');b.type='button';b.className='wry-subtoggle';b.setAttribute('data-wry-subtoggle',name);b.setAttribute('aria-pressed','true');b.textContent=label+' ON';group.appendChild(b);return b;};var pb=mk('pinyin','Pinyin'),tb=mk('translation','Translation');var wrap=function(cls,name){var el=p.querySelector('.'+cls);if(!el)return null;var ex=p.querySelector('[data-wry-section='+name+']');if(ex)return ex;var lab=el.previousElementSibling;if(!lab||(' '+lab.className+' ').indexOf(' wry-label ')<0)lab=null;var sec=document.createElement('div');sec.setAttribute('data-wry-section',name);el.parentNode.insertBefore(sec,lab||el);if(lab)sec.appendChild(lab);sec.appendChild(el);return sec;};var psec=wrap('wry-pinyin','pinyin'),tsec=wrap('wry-translation','translation');var st={pinyin:true,translation:true};try{var sv=JSON.parse(localStorage.getItem('wry_popup_prefs_v1')||'null');if(sv&&typeof sv==='object'){if(typeof sv.pinyin==='boolean')st.pinyin=sv.pinyin;if(typeof sv.translation==='boolean')st.translation=sv.translation;}}catch(e){}var apply=function(){pb.textContent='Pinyin '+(st.pinyin?'ON':'OFF');pb.setAttribute('aria-pressed',st.pinyin?'true':'false');tb.textContent='Translation '+(st.translation?'ON':'OFF');tb.setAttribute('aria-pressed',st.translation?'true':'false');if(psec)psec.classList.toggle('wry-section-hidden',!st.pinyin);if(tsec)tsec.classList.toggle('wry-section-hidden',!st.translation);};var save=function(){try{localStorage.setItem('wry_popup_prefs_v1',JSON.stringify({pinyin:st.pinyin,translation:st.translation}));}catch(e){}};pb.addEventListener('click',function(ev){ev.stopPropagation();st.pinyin=!st.pinyin;save();apply();schedulePlace();});tb.addEventListener('click',function(ev){ev.stopPropagation();st.translation=!st.translation;save();apply();schedulePlace();});apply();}",
+        "function watchPopups(){if(window.__WRY_BM_POPWATCH__)return;window.__WRY_BM_POPWATCH__=true;var start=function(p){if(!p||p.__wryBmWatch)return;p.__wryBmWatch=true;upgradePopup(p);if(window.ResizeObserver){try{var ro=new ResizeObserver(schedulePlace);ro.observe(p);p.__wryBmRO=ro;}catch(e){}}try{var onMut=function(){upgradePopup(p);schedulePlace();};var mo=new MutationObserver(onMut);mo.observe(p,{childList:true,subtree:true,characterData:true});p.__wryBmMO=mo;}catch(e){}};try{var mo=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){var an=muts[i].addedNodes;for(var j=0;j<an.length;j++){var n=an[j];if(n&&n.nodeType===1){if(n.id==='wry-translation-popup'){start(n);schedulePlace();}else if(n.querySelector){var q=n.querySelector('#wry-translation-popup');if(q){start(q);schedulePlace();}}}}}});mo.observe(document.documentElement||document.body,{childList:true,subtree:true});}catch(e){}window.addEventListener('resize',schedulePlace,false);var ex=document.getElementById('wry-translation-popup');if(ex){start(ex);schedulePlace();}}",
+        // Drop the legacy per-site key so old saved pinyin/translation toggles can't override the safe defaults.
+        "function clearLegacySaved(){try{var host=(location.hostname||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');var sf=(host||'local').slice(0,60);var h=0;for(var i=0;i<sf.length;i++)h=((h<<5)-h+sf.charCodeAt(i))|0;window.localStorage.removeItem('wry_site_settings_'+(h>>>0));}catch(e){}}",
+        // Show the popup only after a selection gesture has completed. Never from selectionchange (fires mid-drag).
+        "function bindSelection(){if(window.__WRY_BM_SEL_BOUND__)return;window.__WRY_BM_SEL_BOUND__=true;var lastText='',lastAt=0;",
+        "var fire=function(ev){var mu=window.__WRY_BM_MU__;if(!mu)return;var sel=window.getSelection();var txt=sel?sel.toString().trim():'';if(!txt)return;if(window.WryAnnotator&&window.WryAnnotator.CHINESE_RE&&!window.WryAnnotator.CHINESE_RE.test(txt))return;var now=Date.now();if(txt===lastText&&now-lastAt<350)return;lastText=txt;lastAt=now;try{mu(ev);}catch(e){}};",
+        "var onUp=function(ev){fire(ev);};",
+        "var onTouch=function(ev){var t=(ev.changedTouches&&ev.changedTouches[0])||ev;fire({clientX:(typeof t.clientX==='number'?t.clientX:0),clientY:(typeof t.clientY==='number'?t.clientY:0),target:ev.target||document.body});};",
+        "var onKey=function(ev){var tg=ev.target;if(tg&&tg.closest&&tg.closest('input,textarea,[contenteditable=\"true\"]'))return;var k=ev.key||'';var selAll=(k==='a'||k==='A')&&(ev.ctrlKey||ev.metaKey);if(k==='Shift'||selAll){setTimeout(function(){fire({clientX:(window.innerWidth||300)/2,clientY:(window.innerHeight||300)/2,target:document.body});},0);}};",
+        "document.addEventListener('mouseup',onUp,true);document.addEventListener('pointerup',onTouch,true);document.addEventListener('touchend',onTouch,true);document.addEventListener('keyup',onKey,true);}",
+        "function isSelFn(fn){return typeof fn==='function'&&(fn.name==='onSelectionMouseUp'||fn.name==='onSelectionChange'||fn.name==='onSelectionKeyUp');}",
+        "function initRunner(){var doc=document;var old=!window.WryPageRunner.supportsIndependentTranslation;var is=s;if(old){is={};for(var k in s)is[k]=s[k];is.pinyin=false;}if(!window.__WRY_BM_MU__){var origAdd=doc.addEventListener;doc.addEventListener=function(t,fn,o){if(isSelFn(fn)){if(fn.name==='onSelectionMouseUp')window.__WRY_BM_MU__=fn;return;}return origAdd.call(this,t,fn,o);};try{window.WryPageRunner.init(is);}finally{doc.addEventListener=function(t,fn,o){if(isSelFn(fn))return;return origAdd.call(this,t,fn,o);};}}else{window.WryPageRunner.init(is);}if(old){var pp=document.getElementById('wrypgPinyin');if(pp)pp.checked=!!s.pinyin;}bindSelection();}",
+        // Sentence translation works with pinyin OFF even when the loaded page-runner is an older build.
+        "function oldPanelState(){var p=document.getElementById('wry-page-panel');if(!p)return null;var pin=document.getElementById('wrypgPinyin'),tr=document.getElementById('wrypgTrans');var hsk='off';var hw=p.querySelector('#wrypgHskWrap');if(hw){var c=hw.querySelector('input:checked');if(c)hsk=c.value;}var ls=document.getElementById('wrypgLang');var dis=[];var offs=p.querySelectorAll('#wrypgLegend .hsk-color.off');for(var i=0;i<offs.length;i++){var lv=parseInt(offs[i].getAttribute('data-level'),10);if(lv)dis.push(lv);}dis.sort(function(a,b){return a-b;});return {pin:!!(pin&&pin.checked),tr:!!(tr&&tr.checked),hsk:hsk,lang:ls?ls.value:'en',disabled:dis};}",
+        "function ownRemove(){var st=window.__WRY_BM_OWN__;st.gen++;st.active=false;st.sig='';var trs=document.querySelectorAll('.wry-tr-block[data-wry-own]');for(var t=0;t<trs.length;t++){var tr=trs[t],hp=tr.parentNode;if(hp)hp.removeChild(tr);}var els=document.querySelectorAll('.zh-sentence[data-wry-own]');for(var i=0;i<els.length;i++){var el=els[i],par=el.parentNode;if(!par)continue;var cs=el.querySelectorAll('.zh-char,.zh-pad'),s='';for(var k=0;k<cs.length;k++)s+=cs[k].textContent;par.insertBefore(document.createTextNode(s),el);par.removeChild(el);}if(els.length&&document.body)document.body.normalize();var ex=document.querySelectorAll('[data-wry-tr-expanded=\"true\"],[data-wry-expanded=\"true\"]');for(var e=0;e<ex.length;e++){ex[e].removeAttribute('data-wry-tr-expanded');ex[e].removeAttribute('data-wry-expanded');ex[e].style.removeProperty('--wry-tr-min-h');if(ex[e].getAttribute('style')==='')ex[e].removeAttribute('style');}var md=document.querySelectorAll('[data-wry-tr-mode],[data-wry-tr-relative]');for(var m=0;m<md.length;m++){var me=md[m];me.removeAttribute('data-wry-tr-mode');me.removeAttribute('data-wry-tr-relative');me.style.removeProperty('--wry-tr-h-base');me.style.removeProperty('--wry-tr-h-add');me.style.removeProperty('--wry-tr-pb-base');me.style.removeProperty('--wry-tr-pt-base');me.style.removeProperty('--wry-tr-pl-base');me.style.removeProperty('--wry-tr-pr-base');me.style.removeProperty('--wry-tr-reserve');me.style.removeProperty('--wry-tr-min-h');if(me.getAttribute('style')==='')me.removeAttribute('style');}}",
+        "function ownHost(el){var FG=/(^|\\s)(-webkit-box|-webkit-inline-box|-moz-box|flex|inline-flex|grid|inline-grid)(\\s|$)/;var LC=/(^|\\s)(contents|ruby|table|inline-table|table-row|table-row-group|table-header-group|table-footer-group|table-column|table-column-group)(\\s|$)/;var AI=/^(inline-block|inline-flex|inline-grid|inline-table|-webkit-inline-box|-moz-inline-box|inline-list-item)$/;var css=function(e){try{return getComputedStyle(e);}catch(x){return null;}};var canSib=function(par){if(!par)return false;if(par===document.body||par===document.documentElement)return true;var c=css(par);if(!c)return false;var d=c.display;return d!=='none'&&d!=='inline'&&!LC.test(d)&&!FG.test(d);};var hasB=function(e){for(var i=0;i<e.children.length;i++){var ch=e.children[i];if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META)$/.test(ch.tagName))continue;var cc=css(ch);if(!cc)continue;var dd=cc.display||'';if(!dd||dd==='none'||dd==='contents')continue;if(cc.position==='absolute'||cc.position==='fixed')continue;if(dd==='inline'||dd.indexOf('inline')===0)continue;return true;}return false;};var isV=function(e){var c=css(e);if(!c)return false;var wm=c.writingMode||'';return wm.indexOf('vertical')===0||wm.indexOf('sideways')===0;};var hasC=function(e){var c=css(e);if(!c)return false;return !!(c.webkitLineClamp&&c.webkitLineClamp!=='none')||!!(c.lineClamp&&c.lineClamp!=='none');};var needOut=function(e){if(isV(e)||hasC(e))return true;var c=css(e);if(!c)return false;if(c.position==='fixed'||c.position==='sticky')return c.height!=='auto'||c.maxHeight!=='none'||c.overflowX!=='visible'||c.overflowY!=='visible';return false;};var fixedAnc=function(e){var cur=e&&e.parentElement;while(cur&&cur!==document.body&&cur!==document.documentElement){var c=css(cur);if(c&&(c.position==='fixed'||c.position==='sticky')){if(c.height!=='auto'||c.maxHeight!=='none'||c.overflowX!=='visible'||c.overflowY!=='visible')return cur;}cur=cur.parentElement;}return null;};var isBottom=function(e){var c=css(e);if(!c)return false;if(c.position!=='absolute'&&c.position!=='fixed')return false;if(c.top==='auto'&&c.bottom!=='auto')return true;if(c.bottom==='auto')return false;var prev=e.getAttribute('style');try{var r0=e.getBoundingClientRect();e.style.setProperty('top','auto','important');var r1=e.getBoundingClientRect();if(Math.abs(r1.top-r0.top)<=0.5&&Math.abs(r1.height-r0.height)<=0.5){e.style.setProperty('bottom','auto','important');var r2=e.getBoundingClientRect();if(Math.abs(r2.top-r0.top)>0.5)return true;}}catch(x){}finally{if(prev===null)e.removeAttribute('style');else e.setAttribute('style',prev);}return false;};while(el&&el.nodeType===1){if(el===document.documentElement)return null;if(el===document.body)return {host:el,after:false,mode:'flow'};var c=css(el);var d=c?c.display:'block';if(d==='none')return null;var fa=fixedAnc(el);if(fa){if(canSib(fa.parentElement))return {host:fa,after:true,mode:'after'};el=fa.parentElement;continue;}var par0=el.parentElement,pd0=par0?(css(par0)||{display:''}).display:'';if(FG.test(pd0)&&!hasC(el)){var w0=el.getBoundingClientRect?el.getBoundingClientRect().width:0;if(w0<80&&!hasB(el)){el=par0;continue;}}if(d==='inline'||d==='contents'){el=el.parentElement;continue;}if(AI.test(d)){var par=el.parentElement,pd=par?(css(par)||{display:''}).display:'',w=el.getBoundingClientRect?el.getBoundingClientRect().width:0;if(w>=120||hasB(el)||(FG.test(pd)&&w>=80)){if(canSib(par)&&needOut(el))return {host:el,after:true,mode:'after'};return {host:el,after:false,mode:'overlay'};}el=par;continue;}if(FG.test(d)||LC.test(d)){if(canSib(el.parentElement))return {host:el,after:true,mode:'after'};el=el.parentElement;continue;}if(canSib(el.parentElement)&&needOut(el))return {host:el,after:true,mode:'after'};if(c&&(c.float!=='none'||c.position==='absolute'||c.position==='fixed')&&!hasB(el)){var rr=el.getBoundingClientRect();if(rr.width>0&&rr.width<110&&el.parentElement&&el.parentElement!==document.body&&el.parentElement!==document.documentElement){el=el.parentElement;continue;}}var mode='flow';if(c&&(c.position==='fixed'||c.position==='absolute')&&isBottom(el))mode='above';return {host:el,after:false,mode:mode};}return null;}",
+        "function ownLayout(ui,st,pending,finish){\n  var A=window.WryAnnotator;\n  var isPO=function(t){\n    if(!t||!t.trim()||A.CHINESE_RE.test(t))return false;\n    var s=t.trim(),P='。，、；：？！…—·「」『』（）《》〈〉【】〔〕“”‘’.,!?;:()[]{}<>|/-';\n    for(var k=0;k<s.length;k++){if(P.indexOf(s.charAt(k))<0)return false;}\n    return true;\n  };\n  var top='#wry-page-panel,#wry-translation-popup,#wry-reopen,.zh-sentence,.wry-tr-block,.wry-hsk-span,script,style,noscript,template,svg,canvas,video,audio,textarea,input,select,option,[contenteditable=\"true\"]';\n  var css=function(e){try{return getComputedStyle(e);}catch(x){return null;}};\n  var trColor=function(host){\n    var cur=host;\n    while(cur&&cur.nodeType===1){\n      var c=css(cur);var bg=c&&c.backgroundColor||'';\n      var m=bg.match(/rgba?\\(\\s*(\\d+(?:\\.\\d+)?)[,\\s]+(\\d+(?:\\.\\d+)?)[,\\s]+(\\d+(?:\\.\\d+)?)(?:[,\\s/]+(\\d*\\.?\\d+))?\\s*\\)/i);\n      if(m){\n        var al=m[4]===undefined?1:Number(m[4]);\n        if(al>0.15){\n          var lum=(0.2126*Number(m[1])+0.7152*Number(m[2])+0.0722*Number(m[3]))/255;\n          return lum<0.52?'#ffffff':'#0b63b6';\n        }\n      }\n      cur=cur.parentElement;\n    }\n    return '#0b63b6';\n  };\n  var prep=function(host,mode){\n    if(!host||!host.setAttribute)return;\n    if(mode!=='overlay'&&mode!=='above')return;\n    if(host.getAttribute('data-wry-tr-mode')===mode)return;\n    var c=css(host);if(!c)return;\n    var r=host.getBoundingClientRect();var ch=parseFloat(c.height)||r.height;\n    var bs=c.boxSizing,pos=c.position;\n    var pl=c.paddingLeft||'0px',pr=c.paddingRight||'0px',pb=c.paddingBottom||'0px',pt=c.paddingTop||'0px';\n    host.setAttribute('data-wry-tr-mode',mode);\n    host.style.setProperty('--wry-tr-h-base',(Math.round(ch*100)/100)+'px');\n    host.style.setProperty('--wry-tr-h-add',bs==='border-box'?'var(--wry-tr-reserve)':'0px');\n    host.style.setProperty('--wry-tr-pl-base',pl);\n    host.style.setProperty('--wry-tr-pr-base',pr);\n    if(mode==='overlay'){if(pos==='static')host.setAttribute('data-wry-tr-relative','true');host.style.setProperty('--wry-tr-pb-base',pb);}\n    else{host.style.setProperty('--wry-tr-pt-base',pt);}\n  };\n  var visible=function(node){\n    var el=node.parentElement;if(!el)return false;\n    var c=css(el);if(!c)return false;\n    if(c.visibility==='hidden'||c.visibility==='collapse')return false;\n    try{var r=document.createRange();r.selectNodeContents(node);return r.getClientRects().length>0;}catch(x){return true;}\n  };\n  var pyText=function(sentence){\n    var chars=Array.from(sentence||''),out='';\n    for(var i=0;i<chars.length;i++){\n      var ch=chars[i];\n      if(A.CHINESE_RE.test(ch)){\n        var py=ch;try{py=A.getPinyinForChar?A.getPinyinForChar(ch):ch;}catch(e){}\n        if(out&&!/\\s$/.test(out))out+=' ';\n        out+=py;\n      }else if(/\\s/.test(ch)){\n        if(out&&!/\\s$/.test(out))out+=' ';\n      }else{out+=ch;}\n    }\n    return out;\n  };\n  var hosts=new Map(),lead=new Map();\n  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;\n  while((n=w.nextNode())){\n    var par=n.parentElement;if(!par)continue;\n    var raw=n.nodeValue||'',hz=A.CHINESE_RE.test(raw),po=!hz&&isPO(raw);\n    if(!hz&&!po)continue;\n    if(par.closest&&par.closest(top))continue;\n    if(!visible(n))continue;\n    var an=ownHost(par),h=an&&an.host;\n    if(!h||(h.closest&&h.closest(top)))continue;\n    var r=hosts.get(h);\n    if(!r){\n      if(!hz){\n        var q=lead.get(h);if(!q){q=[];lead.set(h,q);}q.push(n);continue;\n      }\n      var lq=lead.get(h)||[];\n      r={t:lq.map(function(x){return x.nodeValue||'';}),n:lq.slice(),after:!!an.after,mode:an.mode||'flow'};\n      hosts.set(h,r);lead.delete(h);\n    }\n    r.t.push(raw);r.n.push(n);\n  }\n  hosts.forEach(function(r,h){\n    var ss=A.splitIntoSentences(r.t.join('')).filter(function(s){return A.CHINESE_RE.test(s);});\n    if(!ss.length)return;\n    var b=document.createElement('span');\n    b.className='wry-tr-block';\n    b.setAttribute('data-wry-tr-block','1');\n    b.setAttribute('data-wry-own','1');\n    var col=trColor(h);\n    b.style.setProperty('--wry-tr-color',col);\n    b.style.setProperty('--wry-tr-py-color',col==='#ffffff'?'#e5e7eb':'#52525b');\n    b.__wryTrSourceNodes=r.n;\n    for(var i=0;i<ss.length;i++){\n      if(ui.pin){\n        var py=document.createElement('span');\n        py.className='wry-tr-py';\n        py.textContent=pyText(ss[i]);\n        b.appendChild(py);\n      }\n      if(ui.tr){\n        var ln=document.createElement('span');\n        ln.className='wry-tr-line';\n        ln.textContent='\\u2026';\n        b.appendChild(ln);\n        var key=ui.lang+'|'+ss[i];\n        if(Object.prototype.hasOwnProperty.call(st.cache,key)){ln.textContent=st.cache[key];}\n        else{pending.push({zh:ss[i],el:ln,key:key});}\n      }\n    }\n    if(!r.after)prep(h,r.mode);\n    if(r.after&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);\n    else h.appendChild(b);\n  });\n  finish();\n  ownPost();\n}",
+        "function ownPost(){\n  if(!document.querySelector('.wry-tr-block'))return;\n  var css=function(e){try{return getComputedStyle(e);}catch(x){return null;}};\n  var align=function(block){\n    var nodes=block&&block.__wryTrSourceNodes;\n    if(!nodes||!nodes.length)return;\n    var br=block.getBoundingClientRect();\n    if(!br.width)return;\n    var left=Infinity,right=-Infinity,seen=false;\n    for(var i=0;i<nodes.length;i++){\n      var node=nodes[i];\n      if(!node||!node.isConnected)continue;\n      try{\n        var rg=document.createRange();rg.selectNodeContents(node);\n        var rs=rg.getClientRects();\n        for(var j=0;j<rs.length;j++){\n          var rc=rs[j];\n          if(rc.width>0&&rc.height>0){if(rc.left<left)left=rc.left;if(rc.right>right)right=rc.right;seen=true;}\n        }\n      }catch(e){}\n    }\n    if(!seen)return;\n    var width=br.width,minW=Math.min(width,100);\n    var center=(left+right)/2-br.left;\n    center=Math.max(minW/2,Math.min(width-minW/2,center));\n    var delta=center-width/2;\n    var pl=Math.max(0,delta*2),pr=Math.max(0,-delta*2);\n    block.style.setProperty('--wry-tr-pad-l',(Math.round(pl*100)/100)+'px');\n    block.style.setProperty('--wry-tr-pad-r',(Math.round(pr*100)/100)+'px');\n  };\n  var blocks=document.querySelectorAll('.wry-tr-block');\n  for(var ai=0;ai<blocks.length;ai++)align(blocks[ai]);\n  var hosts=document.querySelectorAll('[data-wry-tr-mode=\"overlay\"],[data-wry-tr-mode=\"above\"]');\n  for(var hi=0;hi<hosts.length;hi++){\n    var host=hosts[hi],block=null;\n    for(var ci=0;ci<host.children.length;ci++){\n      var ch=host.children[ci];\n      if(ch.classList&&ch.classList.contains('wry-tr-block')){block=ch;break;}\n    }\n    if(!block)continue;\n    var bh=block.getBoundingClientRect().height;\n    var reserve=bh>0?Math.ceil(bh*100)/100+4:0;\n    host.style.setProperty('--wry-tr-reserve',reserve+'px');\n  }\n  for(var iter=0;iter<12;iter++){\n    var changed=false;\n    var bl=document.querySelectorAll('.wry-tr-block');\n    for(var bi=0;bi<bl.length;bi++){\n      var b=bl[bi];\n      var br=b.getBoundingClientRect();\n      if(br.width===0&&br.height===0)continue;\n      var cur=b.parentElement;\n      while(cur&&cur!==document.body&&cur!==document.documentElement){\n        if(cur.getAttribute&&cur.getAttribute('data-wry-tr-expanded')==='true'){cur=cur.parentElement;continue;}\n        var c=css(cur);if(!c)break;\n        if(c.position==='fixed'||c.position==='sticky'){cur=cur.parentElement;continue;}\n        var cr=cur.getBoundingClientRect();\n        var outside=br.bottom>cr.bottom+1.5||br.top<cr.top-1.5;\n        if(outside){\n          var clips=c.overflowY!=='visible';\n          var maxH=c.maxHeight!=='none';\n          var lc=(c.webkitLineClamp&&c.webkitLineClamp!=='none')||(c.lineClamp&&c.lineClamp!=='none');\n          var over=cur.clientHeight>0&&cur.scrollHeight>cur.clientHeight+1;\n          if(clips||maxH||lc||over){\n            if(!cur.hasAttribute('data-wry-tr-expanded')){\n              var chh=parseFloat(c.height);\n              var baseH=chh>0?chh:cr.height;\n              var def=br.top<cr.top-1.5?(cr.top-br.top):0;\n              if(baseH>0||def>0)cur.style.setProperty('--wry-tr-min-h',(Math.round((baseH+def)*100)/100)+'px');\n            }\n            cur.setAttribute('data-wry-tr-expanded','true');\n            changed=true;\n          }\n        }\n        cur=cur.parentElement;\n      }\n    }\n    if(!changed)break;\n  }\n}",
+        "function ownBuild(ui,sig){\n  var st=window.__WRY_BM_OWN__;\n  var A=window.WryAnnotator,T=window.WryTranslator;\n  if(!A||!T)return;\n  var gen=++st.gen;st.active=true;st.sig=sig;\n  var pending=[],idx=0;\n  var layout=(ui.tr||ui.pin)&&ui.hsk==='off';\n  var finish=function(){\n    var next=function(){\n      if(!st.active||st.gen!==gen)return;\n      var item=pending[idx++];\n      if(!item){if(layout)ownPost();return;}\n      var done=function(t){\n        t=t||'';\n        st.cache[item.key]=t;\n        if(st.active&&st.gen===gen&&item.el.isConnected)item.el.textContent=t;\n        if(layout)ownPost();\n        next();\n      };\n      try{T.translate(item.zh,ui.lang).then(function(t){done(t);next();}).catch(function(){done('');next();});}\n      catch(e){done('');next();}\n    };\n    for(var w=0;w<Math.min(4,pending.length);w++)next();\n  };\n  if(layout){ownLayout(ui,st,pending,finish);return;}\n  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);\n  var nodes=[],n;\n  while((n=walker.nextNode())){\n    var pel=n.parentElement;if(!pel)continue;\n    if(A.CHINESE_RE&&!A.CHINESE_RE.test(n.nodeValue))continue;\n    if(pel.closest&&pel.closest('#wry-page-panel,#wry-translation-popup,#wry-reopen,.zh-sentence,.wry-tr-block,.wry-hsk-span,script,style,noscript,textarea,input,select,option,[contenteditable=\"true\"]'))continue;\n    nodes.push(n);\n  }\n  for(var i=0;i<nodes.length;i++){\n    var node=nodes[i],par=node.parentNode;\n    if(!par||!par.contains(node))continue;\n    var sents=A.splitIntoSentences(node.nodeValue);\n    var outer=document.createDocumentFragment();\n    for(var j=0;j<sents.length;j++){\n      var s=sents[j];\n      if(A.CHINESE_RE&&!A.CHINESE_RE.test(s)){outer.appendChild(document.createTextNode(s));continue;}\n      var wrap=A.buildSentenceFragment(s,'',{showPinyin:ui.pin,showTranslation:ui.tr,waitTranslation:ui.tr});\n      wrap.setAttribute('data-wry-own','1');\n      if(ui.tr){\n        var trEl=wrap.querySelector('.zh-translation');\n        var key=ui.lang+'|'+s;\n        if(trEl&&Object.prototype.hasOwnProperty.call(st.cache,key)){trEl.textContent=st.cache[key];}\n        else if(trEl){pending.push({zh:s,el:trEl,key:key});}\n      }\n      outer.appendChild(wrap);\n    }\n    if(par.contains(node))par.replaceChild(outer,node);\n  }\n  finish();\n}",
+        "function ownSync(){\n  var st=window.__WRY_BM_OWN__;if(!st)return;\n  var ui=oldPanelState();if(!ui)return;\n  var want=ui.pin||ui.tr||ui.hsk!=='off';\n  if(!want){if(st.active)ownRemove();return;}\n  var layout=(ui.tr||ui.pin)&&ui.hsk==='off';\n  var sig=(ui.pin?'1':'0')+'|'+(ui.tr?'1':'0')+'|'+ui.hsk+'|'+ui.lang+'|'+(ui.disabled||[]).join(',');\n  if(st.active&&st.sig===sig&&document.querySelector((layout?'.wry-tr-block':'.zh-sentence')+'[data-wry-own]'))return;\n  ownRemove();\n  ownBuild(ui,sig);\n}",
+        "function startOwnFallback(){if(window.__WRY_BM_OWN_BOUND__)return;if(!window.WryPageRunner||window.WryPageRunner.supportsIndependentTranslation)return;window.__WRY_BM_OWN_BOUND__=true;window.__WRY_BM_OWN__={active:false,gen:0,cache:{},sig:''};try{var PA=window.WryAnnotator;if(PA&&!PA.__wryBmPanelSafe){var ob=PA.buildSentenceFragment;PA.buildSentenceFragment=function(t,tr,o){if(typeof t==='string'&&/^网软音\\s*·\\s*Wangruanyin$/.test(t))return document.createTextNode(t);return ob.apply(this,arguments);};PA.__wryBmPanelSafe=true;}}catch(e){}",
+        // Keep the old runner's pinyin handler from running its buggy annotator; the fallback owns annotations.
+        "document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.id==='wrypgPinyin'){ev.stopPropagation();setTimeout(ownSync,0);}},true);",
+        "document.addEventListener('change',function(ev){var t=ev.target;if(!t)return;if(t.id==='wrypgPinyin'||t.id==='wrypgTrans'||t.id==='wrypgLang'||t.name==='wrypgHsk')setTimeout(ownSync,0);},false);",
+        "document.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.closest)return;if(t.closest('#wrypgReset')){if(window.__WRY_BM_OWN__)ownRemove();setTimeout(ownSync,0);return;}if(t.closest('#wrypgLegend .hsk-color'))setTimeout(ownSync,0);},false);",
+        "ownSync();}",
+        "function pick(){if(window.WryPageRunner){initRunner();watchAnnotations();startOwnFallback();return;}if(i>=bases.length){if(window.console)window.console.warn('Wangruanyin: no script base reachable.');return;}var b=bases[i++];addStyle(b+'page-styles.css');function L(j){if(j>=f.length){pick();return;}var n=document.createElement('script');n.src=b+f[j];n.onload=function(){L(j+1)};n.onerror=function(){pick()};(document.head||document.documentElement).appendChild(n);}L(0);}",
+        "addTrCss();addPopupCss();watchPopups();clearLegacySaved();watchAnnotations();pick();})();"
+      ];
+      var code = bm.join("");
       return "javascript:" + code;
     }
     document.getElementById("btn-pinyin").onclick = function () { state.showPinyin = !state.showPinyin; applyCurrentSettings(); };
@@ -8227,8 +8825,16 @@
 
     function wryOuterSelection(ev) {
       if (!state.selectionEnabled || state.activeTab === "quiz") return;
+      if (ev && ev.type === "keyup") {
+        var kt = ev.target;
+        if (kt && kt.closest && kt.closest("input, textarea, [contenteditable='true']")) return;
+        var key = ev.key || "";
+        if (!(key === "Shift" || ((key === "a" || key === "A") && (ev.ctrlKey || ev.metaKey)))) return;
+      }
       if (ev && ev.target && ev.target.closest && ev.target.closest("#selection-popup, textarea, input")) return;
-      setTimeout(function () {
+      clearTimeout(window.__wryOuterSelTimer);
+      window.__wryOuterSelTimer = setTimeout(function () {
+        if (!state.selectionEnabled || state.activeTab === "quiz") return;
         var sel = window.getSelection();
         var txt = sel ? sel.toString().trim() : "";
         if (containsChinese(txt)) showSelectionPopup(txt);
@@ -8236,11 +8842,7 @@
     }
     document.addEventListener("mouseup", wryOuterSelection);
     document.addEventListener("touchend", wryOuterSelection, { passive: true });
-    document.addEventListener("selectionchange", function () {
-      if (!state.selectionEnabled || state.activeTab === "quiz") return;
-      var sel = window.getSelection(); var txt = sel ? sel.toString().trim() : "";
-      if (containsChinese(txt)) { clearTimeout(window.__wrySelTimer); window.__wrySelTimer = setTimeout(function () { showSelectionPopup(txt); }, 250); }
-    });
+    document.addEventListener("keyup", wryOuterSelection);
 
     applyCurrentSettings();
   var WRY_ICON_DATAURI = (function(){ try { var i=document.querySelector('.brand-mark img'); if(i&&i.src) return i.src; } catch(e){} return ''; })();
